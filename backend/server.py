@@ -402,6 +402,128 @@ async def login(login_data: UserLogin):
     token = create_access_token(user_obj.id)
     return {"access_token": token, "user": user_obj}
 
+@api_router.post("/auth/send-otp")
+async def send_otp_to_phone(phone_request: PhoneAuthRequest):
+    # Normalize and validate phone number
+    normalized_phone = normalize_phone_number(phone_request.phone_number, phone_request.country_code)
+    
+    if not validate_phone_number(normalized_phone):
+        raise HTTPException(status_code=400, detail="Invalid phone number format")
+    
+    # Check rate limiting
+    if not await check_otp_rate_limit(normalized_phone):
+        raise HTTPException(status_code=429, detail="Too many OTP requests. Please try again later.")
+    
+    # Clean up any existing OTPs for this phone number
+    await db.otp_records.delete_many({"phone_number": normalized_phone})
+    
+    # Generate new OTP
+    otp_code = generate_otp()
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRY_MINUTES)
+    
+    # Save OTP record
+    otp_record = OTPRecord(
+        phone_number=normalized_phone,
+        otp_code=otp_code,
+        expires_at=expires_at
+    )
+    
+    await db.otp_records.insert_one(prepare_for_mongo(otp_record.dict()))
+    
+    # Send SMS
+    message = f"Your FinanceAI verification code is: {otp_code}. Valid for {OTP_EXPIRY_MINUTES} minutes."
+    sms_sent = await send_sms(normalized_phone, message)
+    
+    if not sms_sent:
+        raise HTTPException(status_code=500, detail="Failed to send OTP. Please try again.")
+    
+    return {
+        "message": "OTP sent successfully",
+        "phone_number": normalized_phone,
+        "expires_in": OTP_EXPIRY_MINUTES * 60  # seconds
+    }
+
+@api_router.post("/auth/verify-otp")
+async def verify_otp_and_authenticate(verification_request: OTPVerificationRequest):
+    # Normalize phone number
+    normalized_phone = normalize_phone_number(
+        verification_request.phone_number, 
+        verification_request.country_code
+    )
+    
+    # Find OTP record
+    otp_record = await db.otp_records.find_one({
+        "phone_number": normalized_phone,
+        "is_used": False
+    })
+    
+    if not otp_record:
+        raise HTTPException(status_code=404, detail="No valid OTP found for this phone number")
+    
+    # Check if OTP has expired
+    if datetime.now(timezone.utc) > otp_record["expires_at"]:
+        await db.otp_records.delete_one({"id": otp_record["id"]})
+        raise HTTPException(status_code=400, detail="OTP has expired")
+    
+    # Check attempt limit
+    if otp_record["attempts"] >= OTP_MAX_ATTEMPTS:
+        await db.otp_records.delete_one({"id": otp_record["id"]})
+        raise HTTPException(status_code=400, detail="Too many failed attempts")
+    
+    # Verify OTP code
+    if otp_record["otp_code"] != verification_request.otp_code:
+        # Increment attempts
+        await db.otp_records.update_one(
+            {"id": otp_record["id"]},
+            {"$inc": {"attempts": 1}}
+        )
+        raise HTTPException(status_code=400, detail="Invalid OTP code")
+    
+    # Mark OTP as used
+    await db.otp_records.update_one(
+        {"id": otp_record["id"]},
+        {"$set": {"is_used": True}}
+    )
+    
+    # Check if user exists
+    user = await db.users.find_one({"phone_number": normalized_phone})
+    
+    if user:
+        # Existing user - update verification status
+        await db.users.update_one(
+            {"id": user["id"]},
+            {"$set": {"is_phone_verified": True}}
+        )
+        user_obj = User(**user)
+    else:
+        # New user - create account
+        user_obj = User(
+            phone_number=normalized_phone,
+            name=f"User {normalized_phone[-4:]}",  # Default name with last 4 digits
+            is_phone_verified=True,
+            auth_method="phone"
+        )
+        
+        user_dict = prepare_for_mongo(user_obj.dict())
+        await db.users.insert_one(user_dict)
+    
+    # Generate access token
+    token = create_access_token(user_obj.id)
+    
+    # Clean up used OTP
+    await db.otp_records.delete_one({"id": otp_record["id"]})
+    
+    return {
+        "access_token": token,
+        "user": user_obj,
+        "message": "Authentication successful"
+    }
+
+@api_router.post("/auth/resend-otp")
+async def resend_otp(phone_request: PhoneAuthRequest):
+    # Reuse the send-otp logic
+    return await send_otp_to_phone(phone_request)
+
 @api_router.get("/auth/me", response_model=User)
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
     return current_user
