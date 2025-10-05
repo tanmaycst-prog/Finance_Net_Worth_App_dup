@@ -1241,7 +1241,7 @@ async def get_liabilities(current_user: User = Depends(get_current_user), year: 
         query["financial_year"] = year
     
     liabilities = await db.liabilities.find(query).to_list(1000)
-    return [Liability(**l) for l in liabilities]
+    return [Liability(**liability) for liability in liabilities]
 
 @api_router.put("/liabilities/{liability_id}", response_model=Liability)
 async def update_liability(liability_id: str, liability_data: LiabilityCreate, current_user: User = Depends(get_current_user)):
