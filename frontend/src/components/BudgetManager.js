@@ -33,7 +33,8 @@ const BudgetManager = () => {
   const [newBudget, setNewBudget] = useState({
     category: '',
     limit: '',
-    month: currentMonth
+    month: currentMonth,
+    currency: 'USD'
   });
 
   useEffect(() => {
