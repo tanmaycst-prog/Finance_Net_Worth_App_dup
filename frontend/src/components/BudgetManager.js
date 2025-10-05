@@ -435,19 +435,41 @@ const BudgetManager = () => {
               </Select>
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="limit">Budget Limit</Label>
-              <Input
-                id="limit"
-                type="number"
-                step="0.01"
-                placeholder="0.00"
-                value={newBudget.limit}
-                onChange={(e) => setNewBudget({...newBudget, limit: e.target.value})}
-                required
-                className="input"
-                data-testid="budget-limit"
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor="limit">Budget Limit</Label>
+                <Input
+                  id="limit"
+                  type="number"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={newBudget.limit}
+                  onChange={(e) => setNewBudget({...newBudget, limit: e.target.value})}
+                  required
+                  className="input"
+                  data-testid="budget-limit"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="budget-currency">Currency</Label>
+                <Select 
+                  value={newBudget.currency}
+                  onValueChange={(value) => setNewBudget({...newBudget, currency: value})}
+                  required
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select currency" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(currencies).map(([code, info]) => (
+                      <SelectItem key={code} value={code}>
+                        {info.symbol} {code} - {info.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             
             <div className="flex gap-3 pt-4">
