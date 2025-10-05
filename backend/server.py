@@ -35,7 +35,7 @@ db = client[os.environ['DB_NAME']]
 # Security
 security = HTTPBearer()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-JWT_SECRET = "finance-app-secret-key-12345"
+JWT_SECRET = os.environ.get('JWT_SECRET', 'fallback-secret-for-dev')
 ALGORITHM = "HS256"
 
 # LLM Integration
