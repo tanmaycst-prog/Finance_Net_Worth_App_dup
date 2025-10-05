@@ -7,6 +7,8 @@ import {
   CreditCard, 
   Target, 
   Scan, 
+  TrendingUp,
+  Home,
   Settings,
   LogOut, 
   User 
