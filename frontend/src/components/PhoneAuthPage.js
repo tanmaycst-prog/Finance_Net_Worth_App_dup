@@ -192,26 +192,31 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
   };
 
   const handleOtpSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!otpData.otp_code || otpData.otp_code.length !== 6) {
-      toast.error('Please enter the 6-digit verification code');
-      return;
-    }
-
-    setIsLoading(true);
-
     try {
+      e?.preventDefault?.();
+      
+      if (!otpData?.otp_code || otpData.otp_code.length !== 6) {
+        toast.error('Please enter the 6-digit verification code');
+        return;
+      }
+
+      setIsLoading(true);
+
       const response = await axios.post('/auth/verify-otp', {
         phone_number: otpData.phone_number,
         otp_code: otpData.otp_code,
         country_code: phoneData.country_code
       });
       
-      toast.success('Phone verification successful!');
-      onLogin(response.data.user, response.data.access_token);
+      if (response?.data?.user && response?.data?.access_token && typeof onLogin === 'function') {
+        toast.success('Phone verification successful!');
+        onLogin(response.data.user, response.data.access_token);
+      } else {
+        throw new Error('Invalid response format from server');
+      }
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Invalid verification code');
+      console.error('OTP submit error:', error);
+      toast.error(error?.response?.data?.detail || error?.message || 'Invalid verification code');
     } finally {
       setIsLoading(false);
     }
