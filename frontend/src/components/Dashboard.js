@@ -62,11 +62,19 @@ const Dashboard = () => {
     }
   };
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
+  const formatCurrency = (amount, currency = null) => {
+    // Use dashboard's base currency if available, otherwise default to USD
+    const displayCurrency = currency || dashboardData?.base_currency || 'USD';
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: displayCurrency
+      }).format(amount);
+    } catch (error) {
+      // Fallback if currency is not supported
+      const symbol = currencies[displayCurrency]?.symbol || dashboardData?.currency_symbol || '$';
+      return `${symbol}${amount.toFixed(2)}`;
+    }
   };
 
   const formatDate = (dateString) => {
