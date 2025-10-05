@@ -31,6 +31,7 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
   const [otpExpiry, setOtpExpiry] = useState(null);
   const [canResend, setCanResend] = useState(false);
   const [countries, setCountries] = useState([]);
+  const [demoOtp, setDemoOtp] = useState(null);
 
   useEffect(() => {
     fetchAuthMethods();
