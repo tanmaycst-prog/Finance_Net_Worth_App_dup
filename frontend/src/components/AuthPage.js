@@ -191,19 +191,14 @@ const AuthPage = ({ onLogin }) => {
                       </div>
                     </div>
                     
-                    <button 
-                      type="button"
-                      className="w-full bg-emerald-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50"
+                    <Button 
+                      type="submit" 
+                      className="btn-primary w-full"
                       disabled={isLoading}
                       data-testid="login-submit"
-                      onClick={() => {
-                        window.alert('Button clicked! This means React events are working.');
-                        console.log('🖱️ ALERT button clicked!');
-                        handleLogin({ preventDefault: () => {} });
-                      }}
                     >
                       {isLoading ? 'Signing in...' : 'Sign In'}
-                    </button>
+                    </Button>
                     
                     <div className="text-center">
                       <button
