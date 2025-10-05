@@ -23,6 +23,7 @@ const TransactionManager = () => {
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState({ income: [], expense: [] });
   const [currencies, setCurrencies] = useState({});
+  const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [filter, setFilter] = useState('all');
