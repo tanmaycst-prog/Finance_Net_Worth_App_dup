@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, File, UploadFile, Form
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,16 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timezone
+import jwt
+from passlib.context import CryptContext
+from emergentintegrations.llm.chat import LlmChat, UserMessage, FileContentWithMimeType
+import base64
+import io
+from PIL import Image
+import tempfile
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,42 +26,337 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Security
+security = HTTPBearer()
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+JWT_SECRET = "finance-app-secret-key-12345"
+ALGORITHM = "HS256"
 
-# Create a router with the /api prefix
+# LLM Integration
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+
+# Create the main app
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# Pydantic Models
+class UserCreate(BaseModel):
+    email: str
+    password: str
+    name: str
 
-# Define Models
-class StatusCheck(BaseModel):
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    email: str
+    name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class TransactionCreate(BaseModel):
+    amount: float
+    category: str
+    description: str
+    type: str  # 'income' or 'expense'
+    date: str  # ISO format date
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Transaction(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    amount: float
+    category: str
+    description: str
+    type: str
+    date: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+class BudgetCreate(BaseModel):
+    category: str
+    limit: float
+    month: str  # YYYY-MM format
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+class Budget(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    category: str
+    limit: float
+    month: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# Include the router in the main app
+class ReceiptScanResult(BaseModel):
+    amount: Optional[float]
+    merchant: Optional[str]
+    date: Optional[str]
+    category: Optional[str]
+    raw_text: str
+
+# Helper functions
+def create_access_token(user_id: str) -> str:
+    payload = {"user_id": user_id, "exp": datetime.now(timezone.utc).timestamp() + 86400}
+    return jwt.encode(payload, JWT_SECRET, algorithm=ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[ALGORITHM])
+        user_id = payload.get("user_id")
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        
+        user = await db.users.find_one({"id": user_id})
+        if not user:
+            raise HTTPException(status_code=401, detail="User not found")
+        
+        return User(**user)
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+def prepare_for_mongo(data):
+    """Prepare data for MongoDB storage"""
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if isinstance(value, datetime):
+                data[key] = value.isoformat()
+    return data
+
+# Routes
+@api_router.post("/auth/register")
+async def register(user_data: UserCreate):
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": user_data.email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Hash password
+    hashed_password = pwd_context.hash(user_data.password)
+    
+    # Create user
+    user = User(
+        email=user_data.email,
+        name=user_data.name
+    )
+    
+    user_dict = user.dict()
+    user_dict["hashed_password"] = hashed_password
+    user_dict = prepare_for_mongo(user_dict)
+    
+    await db.users.insert_one(user_dict)
+    
+    token = create_access_token(user.id)
+    return {"access_token": token, "user": user}
+
+@api_router.post("/auth/login")
+async def login(login_data: UserLogin):
+    user = await db.users.find_one({"email": login_data.email})
+    if not user or not pwd_context.verify(login_data.password, user["hashed_password"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    user_obj = User(**user)
+    token = create_access_token(user_obj.id)
+    return {"access_token": token, "user": user_obj}
+
+@api_router.get("/auth/me", response_model=User)
+async def get_current_user_info(current_user: User = Depends(get_current_user)):
+    return current_user
+
+@api_router.post("/transactions", response_model=Transaction)
+async def create_transaction(transaction_data: TransactionCreate, current_user: User = Depends(get_current_user)):
+    transaction = Transaction(
+        user_id=current_user.id,
+        **transaction_data.dict()
+    )
+    
+    transaction_dict = prepare_for_mongo(transaction.dict())
+    await db.transactions.insert_one(transaction_dict)
+    return transaction
+
+@api_router.get("/transactions", response_model=List[Transaction])
+async def get_transactions(current_user: User = Depends(get_current_user)):
+    transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
+    return [Transaction(**t) for t in transactions]
+
+@api_router.delete("/transactions/{transaction_id}")
+async def delete_transaction(transaction_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.transactions.delete_one({"id": transaction_id, "user_id": current_user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    return {"message": "Transaction deleted"}
+
+@api_router.post("/budgets", response_model=Budget)
+async def create_budget(budget_data: BudgetCreate, current_user: User = Depends(get_current_user)):
+    # Check if budget already exists for this category and month
+    existing_budget = await db.budgets.find_one({
+        "user_id": current_user.id,
+        "category": budget_data.category,
+        "month": budget_data.month
+    })
+    
+    if existing_budget:
+        # Update existing budget
+        await db.budgets.update_one(
+            {"id": existing_budget["id"]},
+            {"$set": {"limit": budget_data.limit}}
+        )
+        existing_budget["limit"] = budget_data.limit
+        return Budget(**existing_budget)
+    
+    budget = Budget(
+        user_id=current_user.id,
+        **budget_data.dict()
+    )
+    
+    budget_dict = prepare_for_mongo(budget.dict())
+    await db.budgets.insert_one(budget_dict)
+    return budget
+
+@api_router.get("/budgets", response_model=List[Budget])
+async def get_budgets(current_user: User = Depends(get_current_user)):
+    budgets = await db.budgets.find({"user_id": current_user.id}).to_list(1000)
+    return [Budget(**b) for b in budgets]
+
+@api_router.get("/dashboard")
+async def get_dashboard_data(current_user: User = Depends(get_current_user)):
+    transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
+    budgets = await db.budgets.find({"user_id": current_user.id}).to_list(1000)
+    
+    # Calculate totals
+    total_income = sum(t["amount"] for t in transactions if t["type"] == "income")
+    total_expenses = sum(t["amount"] for t in transactions if t["type"] == "expense")
+    balance = total_income - total_expenses
+    
+    # Category spending
+    category_spending = {}
+    for t in transactions:
+        if t["type"] == "expense":
+            category = t["category"]
+            category_spending[category] = category_spending.get(category, 0) + t["amount"]
+    
+    # Current month (YYYY-MM)
+    current_month = datetime.now(timezone.utc).strftime("%Y-%m")
+    
+    # Budget analysis for current month
+    budget_analysis = []
+    for budget in budgets:
+        if budget["month"] == current_month:
+            spent = category_spending.get(budget["category"], 0)
+            remaining = budget["limit"] - spent
+            percentage = (spent / budget["limit"]) * 100 if budget["limit"] > 0 else 0
+            
+            budget_analysis.append({
+                "category": budget["category"],
+                "limit": budget["limit"],
+                "spent": spent,
+                "remaining": remaining,
+                "percentage": percentage
+            })
+    
+    return {
+        "balance": balance,
+        "total_income": total_income,
+        "total_expenses": total_expenses,
+        "category_spending": category_spending,
+        "budget_analysis": budget_analysis
+    }
+
+@api_router.post("/receipts/scan", response_model=ReceiptScanResult)
+async def scan_receipt(file: UploadFile = File(...), current_user: User = Depends(get_current_user)):
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    try:
+        # Read and validate image
+        contents = await file.read()
+        image = Image.open(io.BytesIO(contents))
+        
+        # Save to temporary file for processing
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp_file:
+            image.save(tmp_file.name, "JPEG")
+            temp_path = tmp_file.name
+        
+        try:
+            # Initialize LLM chat for receipt analysis
+            chat = LlmChat(
+                api_key=EMERGENT_LLM_KEY,
+                session_id=f"receipt-scan-{uuid.uuid4()}",
+                system_message="You are a financial assistant that analyzes receipt images to extract transaction information."
+            ).with_model("openai", "gpt-5")
+            
+            # Create file content for analysis
+            image_file = FileContentWithMimeType(
+                file_path=temp_path,
+                mime_type="image/jpeg"
+            )
+            
+            # Analyze receipt
+            prompt = """Analyze this receipt image and extract the following information in JSON format:
+{
+  "amount": <total amount as number>,
+  "merchant": "<merchant/store name>",
+  "date": "<date in YYYY-MM-DD format>",
+  "category": "<suggested category: groceries, dining, shopping, transportation, utilities, healthcare, entertainment, or other>",
+  "raw_text": "<all text visible in the image>"
+}
+
+If any information is not clearly visible, use null for that field. Focus on accuracy over guessing."""
+            
+            message = UserMessage(
+                text=prompt,
+                file_contents=[image_file]
+            )
+            
+            response = await chat.send_message(message)
+            
+            # Parse AI response
+            try:
+                import json
+                # Extract JSON from response
+                response_text = response.strip()
+                if '```json' in response_text:
+                    json_start = response_text.find('```json') + 7
+                    json_end = response_text.find('```', json_start)
+                    json_text = response_text[json_start:json_end]
+                elif '{' in response_text:
+                    json_start = response_text.find('{')
+                    json_end = response_text.rfind('}') + 1
+                    json_text = response_text[json_start:json_end]
+                else:
+                    json_text = response_text
+                
+                result = json.loads(json_text)
+                return ReceiptScanResult(**result)
+                
+            except json.JSONDecodeError:
+                # Fallback if JSON parsing fails
+                return ReceiptScanResult(
+                    amount=None,
+                    merchant=None,
+                    date=None,
+                    category=None,
+                    raw_text=response
+                )
+        
+        finally:
+            # Clean up temp file
+            os.unlink(temp_path)
+    
+    except Exception as e:
+        logging.error(f"Receipt scanning error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to process receipt")
+
+@api_router.get("/categories")
+async def get_categories():
+    return {
+        "income": ["salary", "freelance", "investments", "business", "other_income"],
+        "expense": ["groceries", "dining", "shopping", "transportation", "utilities", "healthcare", "entertainment", "other"]
+    }
+
+# Include the router
 app.include_router(api_router)
 
+# CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
