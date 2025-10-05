@@ -31,6 +31,7 @@ const AssetsLiabilities = () => {
   const [assetCategories, setAssetCategories] = useState({});
   const [liabilityCategories, setLiabilityCategories] = useState({});
   const [currencies, setCurrencies] = useState({});
+  const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showDialog, setShowDialog] = useState(false);
   const [dialogType, setDialogType] = useState('asset'); // 'asset' or 'liability'
