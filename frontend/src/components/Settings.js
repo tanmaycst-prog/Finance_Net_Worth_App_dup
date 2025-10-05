@@ -154,25 +154,35 @@ const Settings = () => {
             <div className="flex items-end gap-4">
               <div className="flex-1 space-y-2">
                 <Label htmlFor="currency">Select New Base Currency</Label>
-                <Select 
-                  value={selectedCurrency}
-                  onValueChange={setSelectedCurrency}
+                <select
+                  id="currency"
+                  value={selectedCurrency || 'USD'}
+                  onChange={(e) => {
+                    try {
+                      const newCurrency = e.target.value;
+                      console.log('Currency changed to:', newCurrency);
+                      setSelectedCurrency(newCurrency);
+                    } catch (error) {
+                      console.error('Currency selection error:', error);
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white"
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select currency" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(currencies).map(([code, info]) => (
-                      <SelectItem key={code} value={code}>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm">{info.symbol}</span>
-                          <span className="font-medium">{code}</span>
-                          <span className="text-gray-600">- {info.name}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {Object.keys(currencies).length > 0 ? 
+                    Object.entries(currencies).map(([code, info]) => (
+                      <option key={code} value={code}>
+                        {info?.symbol || '$'} {code} - {info?.name || 'Unknown Currency'}
+                      </option>
+                    ))
+                    :
+                    <>
+                      <option value="USD">$ USD - US Dollar</option>
+                      <option value="EUR">€ EUR - Euro</option>
+                      <option value="GBP">£ GBP - British Pound</option>
+                      <option value="JPY">¥ JPY - Japanese Yen</option>
+                    </>
+                  }
+                </select>
               </div>
               
               <Button
