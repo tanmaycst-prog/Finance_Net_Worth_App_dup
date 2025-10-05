@@ -18,6 +18,8 @@ const AuthPage = ({ onLogin }) => {
   const [registerData, setRegisterData] = useState({ email: '', password: '', name: '' });
 
   const handleLogin = async (e) => {
+    console.log('📝 Form onSubmit fired', e);
+    console.log('📝 Current isLoading state:', isLoading);
     e.preventDefault();
     setIsLoading(true);
     
