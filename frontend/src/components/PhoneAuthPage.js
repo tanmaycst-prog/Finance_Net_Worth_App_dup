@@ -150,38 +150,42 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
   };
 
   const handlePhoneSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!phoneData.phone_number) {
-      toast.error('Please enter your phone number');
-      return;
-    }
-
-    setIsLoading(true);
-
     try {
+      e?.preventDefault?.();
+      
+      if (!phoneData?.phone_number?.trim()) {
+        toast.error('Please enter your phone number');
+        return;
+      }
+
+      setIsLoading(true);
+
       const response = await axios.post('/auth/send-otp', phoneData);
       
-      setOtpData({
-        ...otpData,
-        phone_number: response.data.phone_number
-      });
-      
-      // Set OTP expiry timer
-      const expiryTime = new Date().getTime() + (response.data.expires_in * 1000);
-      setOtpExpiry(expiryTime);
-      setCanResend(false);
-      
-      // Store demo OTP if available
-      if (response.data.demo_otp) {
-        setDemoOtp(response.data.demo_otp);
-        console.log('🔐 DEMO OTP:', response.data.demo_otp);
+      if (response?.data) {
+        setOtpData(prevData => ({
+          ...prevData,
+          phone_number: response.data.phone_number || phoneData.phone_number
+        }));
+        
+        // Set OTP expiry timer with validation
+        const expiresIn = response.data.expires_in || 300; // Default 5 minutes
+        const expiryTime = new Date().getTime() + (expiresIn * 1000);
+        setOtpExpiry(expiryTime);
+        setCanResend(false);
+        
+        // Store demo OTP if available
+        if (response.data.demo_otp) {
+          setDemoOtp(response.data.demo_otp);
+          console.log('🔐 DEMO OTP:', response.data.demo_otp);
+        }
+        
+        setStep('otp');
+        toast.success('Verification code sent to your phone!');
       }
-      
-      setStep('otp');
-      toast.success('Verification code sent to your phone!');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to send verification code');
+      console.error('Phone submit error:', error);
+      toast.error(error?.response?.data?.detail || 'Failed to send verification code');
     } finally {
       setIsLoading(false);
     }
