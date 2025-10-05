@@ -7,6 +7,7 @@ import {
   CreditCard, 
   Target, 
   Scan, 
+  Settings,
   LogOut, 
   User 
 } from 'lucide-react';
