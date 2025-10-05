@@ -97,9 +97,24 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
   const fetchAuthMethods = async () => {
     try {
       const response = await axios.get('/auth/methods');
-      setCountries(response.data.phone_auth.supported_countries);
+      if (response.data?.phone_auth?.supported_countries) {
+        setCountries(response.data.phone_auth.supported_countries);
+      } else {
+        // Fallback countries if API response is malformed
+        setCountries([
+          {"code": "+1", "name": "United States/Canada"},
+          {"code": "+44", "name": "United Kingdom"},
+          {"code": "+91", "name": "India"}
+        ]);
+      }
     } catch (error) {
-      console.error('Failed to load auth methods');
+      console.error('Failed to load auth methods:', error);
+      // Set fallback countries on error
+      setCountries([
+        {"code": "+1", "name": "United States/Canada"},
+        {"code": "+44", "name": "United Kingdom"},
+        {"code": "+91", "name": "India"}
+      ]);
     }
   };
 
