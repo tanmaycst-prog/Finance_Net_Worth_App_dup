@@ -11,7 +11,7 @@ import PhoneAuthPage from './PhoneAuthPage';
 import ForgotPasswordPage from './ForgotPasswordPage';
 
 const AuthPage = ({ onLogin }) => {
-  const [authMethod, setAuthMethod] = useState('email'); // 'email' or 'phone'
+  const [authMethod, setAuthMethod] = useState('email'); // 'email', 'phone', or 'forgot'
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loginData, setLoginData] = useState({ email: '', password: '' });
