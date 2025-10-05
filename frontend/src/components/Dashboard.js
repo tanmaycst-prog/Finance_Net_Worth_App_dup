@@ -23,6 +23,7 @@ const COLORS = ['#059669', '#0d9488', '#0891b2', '#7c3aed', '#dc2626', '#ea580c'
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [transactions, setTransactions] = useState([]);
+  const [currencies, setCurrencies] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
