@@ -4,9 +4,10 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Eye, EyeOff, Wallet, TrendingUp, Scan, PieChart } from 'lucide-react';
+import { Eye, EyeOff, Wallet, TrendingUp, Scan, PieChart, Phone, Mail } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
+import PhoneAuthPage from './PhoneAuthPage';
 
 const AuthPage = ({ onLogin }) => {
   const [isLoading, setIsLoading] = useState(false);
