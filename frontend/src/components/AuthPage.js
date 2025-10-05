@@ -57,6 +57,19 @@ const AuthPage = ({ onLogin }) => {
     );
   }
 
+  // Show forgot password page if selected
+  if (authMethod === 'forgot') {
+    return (
+      <ForgotPasswordPage 
+        onBack={() => setAuthMethod('email')}
+        onSuccess={() => {
+          setAuthMethod('email');
+          toast.success('Password reset complete! Please login with your new password.');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
