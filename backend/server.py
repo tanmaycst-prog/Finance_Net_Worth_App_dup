@@ -292,9 +292,23 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
 
 @api_router.post("/transactions", response_model=Transaction)
 async def create_transaction(transaction_data: TransactionCreate, current_user: User = Depends(get_current_user)):
+    # Convert amount to user's base currency
+    amount_base, exchange_rate = await convert_currency(
+        transaction_data.amount,
+        transaction_data.currency,
+        current_user.base_currency
+    )
+    
     transaction = Transaction(
         user_id=current_user.id,
-        **transaction_data.dict()
+        amount=transaction_data.amount,
+        currency=transaction_data.currency,
+        amount_base=amount_base,
+        category=transaction_data.category,
+        description=transaction_data.description,
+        type=transaction_data.type,
+        date=transaction_data.date,
+        exchange_rate=exchange_rate
     )
     
     transaction_dict = prepare_for_mongo(transaction.dict())
