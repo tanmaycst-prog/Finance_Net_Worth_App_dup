@@ -151,7 +151,7 @@ const AssetsLiabilities = () => {
         name: '',
         category: '',
         value: '',
-        currency: 'USD',
+        currency: currentUser?.base_currency || 'USD',
         description: '',
         acquisition_date: '',
         due_date: '',
