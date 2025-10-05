@@ -43,7 +43,7 @@ class PhoneAuthErrorBoundary extends React.Component {
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+// Removed Select component imports to fix runtime errors
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { 
   Phone, 
