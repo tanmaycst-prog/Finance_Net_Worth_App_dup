@@ -503,11 +503,18 @@ async def send_otp_to_phone(phone_request: PhoneAuthRequest):
     if not sms_sent:
         raise HTTPException(status_code=500, detail="Failed to send OTP. Please try again.")
     
-    return {
+    response_data = {
         "message": "OTP sent successfully",
         "phone_number": normalized_phone,
         "expires_in": OTP_EXPIRY_MINUTES * 60  # seconds
     }
+    
+    # In demo mode, include the OTP in the response for easier testing
+    if SMS_API_KEY == 'demo-key':
+        response_data["demo_otp"] = otp_code
+        response_data["demo_notice"] = "This is demo mode - OTP included in response"
+    
+    return response_data
 
 @api_router.post("/auth/verify-otp")
 async def verify_otp_and_authenticate(verification_request: OTPVerificationRequest):
