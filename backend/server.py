@@ -182,6 +182,15 @@ class OTPRecord(BaseModel):
     is_used: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class PasswordResetRecord(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    reset_code: str
+    expires_at: datetime
+    attempts: int = 0
+    is_used: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 # Helper functions
 def create_access_token(user_id: str) -> str:
     payload = {"user_id": user_id, "exp": datetime.now(timezone.utc).timestamp() + 86400}
