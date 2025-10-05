@@ -51,10 +51,21 @@ const AssetsLiabilities = () => {
   });
 
   useEffect(() => {
+    fetchUserData();
     fetchData();
     fetchCategories();
     fetchCurrencies();
   }, [selectedYear]);
+
+  // Update default currency when user data is loaded
+  useEffect(() => {
+    if (currentUser?.base_currency) {
+      setFormData(prev => ({
+        ...prev,
+        currency: currentUser.base_currency
+      }));
+    }
+  }, [currentUser]);
 
   const fetchData = async () => {
     try {
