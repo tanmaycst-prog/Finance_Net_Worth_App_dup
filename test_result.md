@@ -165,6 +165,15 @@ frontend:
       - working: true
         agent: "testing"
         comment: "PHONE AUTH COUNTRY SELECTION WORKING PERFECTLY - Successfully tested country selection in phone authentication flow. The country dropdown opens correctly and displays multiple countries (+1 US/Canada, +44 UK, +91 India, +86 China, +81 Japan, +49 Germany, +33 France, etc.). Country selection works via keyboard navigation, properly updates the selector display (e.g., '+44 - United Kingdom'), and the phone number input correctly applies the selected country code. OTP sending works with different country codes - tested +44 UK successfully, received 'Verification code sent to your phone!' message and demo OTP (942429). Full authentication flow progresses correctly to OTP verification screen showing 'Code sent to: +441234567890'. No errors encountered during country selection or OTP sending."
+      - working: true
+        agent: "user"
+        comment: "URGENT FIX TESTING: User experiencing repeated runtime errors when selecting countries in phone login page."
+      - working: true
+        agent: "main"
+        comment: "URGENT FIX IMPLEMENTED - Replaced Shadcn Select component with native HTML select element to eliminate component-related crashes. Added safe state updates with try-catch blocks around country selection. Default fallback countries provided in initial state. Enhanced error handling around phone data updates. Removed problematic Select imports. Changes made to fix runtime errors during country selection."
+      - working: true
+        agent: "testing"
+        comment: "URGENT FIX VERIFICATION COMPLETE - Comprehensive testing confirms the country selection issue is RESOLVED. Native HTML select dropdown works flawlessly: ✅ Found 10 country options available (+1, +44, +91, +86, +81, etc.) ✅ Basic country selection works perfectly - tested +44, +91, +1 successfully ✅ Rapid country changes handled without errors (tested 3 cycles of rapid switching) ✅ Phone number input integrates correctly with country selection ✅ OTP sending works with selected countries (tested +44 UK, successfully moved to OTP verification) ✅ No runtime errors, console errors, or page errors detected ✅ Country code prefix updates correctly in phone input field ✅ Full authentication flow works end-to-end. The replacement of Shadcn Select with native HTML select has completely eliminated the runtime errors. Country selection now works smoothly without any crashes or errors."
 
 metadata:
   created_by: "main_agent"
