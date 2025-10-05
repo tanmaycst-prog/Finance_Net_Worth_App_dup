@@ -363,8 +363,14 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
                       id="phone"
                       type="tel"
                       placeholder="Enter your phone number"
-                      value={phoneData.phone_number}
-                      onChange={(e) => setPhoneData({...phoneData, phone_number: e.target.value})}
+                      value={phoneData.phone_number || ''}
+                      onChange={(e) => {
+                        try {
+                          updatePhoneData({ phone_number: e.target.value });
+                        } catch (error) {
+                          console.error('Phone input error:', error);
+                        }
+                      }}
                       required
                       className="rounded-l-none border-l-0 focus:border-l"
                       data-testid="phone-number-input"
