@@ -191,6 +191,56 @@ class PasswordResetRecord(BaseModel):
     is_used: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class AssetCreate(BaseModel):
+    name: str
+    category: str
+    value: float
+    currency: str = "USD"
+    description: Optional[str] = None
+    acquisition_date: Optional[str] = None
+    financial_year: int = Field(default_factory=lambda: datetime.now().year)
+
+class Asset(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    category: str
+    value: float
+    currency: str
+    value_base: float  # Value in user's base currency
+    description: Optional[str] = None
+    acquisition_date: Optional[str] = None
+    financial_year: int
+    exchange_rate: float = 1.0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class LiabilityCreate(BaseModel):
+    name: str
+    category: str
+    amount: float
+    currency: str = "USD"
+    description: Optional[str] = None
+    due_date: Optional[str] = None
+    interest_rate: Optional[float] = None
+    financial_year: int = Field(default_factory=lambda: datetime.now().year)
+
+class Liability(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    category: str
+    amount: float
+    currency: str
+    amount_base: float  # Amount in user's base currency
+    description: Optional[str] = None
+    due_date: Optional[str] = None
+    interest_rate: Optional[float] = None
+    financial_year: int
+    exchange_rate: float = 1.0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 # Helper functions
 def create_access_token(user_id: str) -> str:
     payload = {"user_id": user_id, "exp": datetime.now(timezone.utc).timestamp() + 86400}
