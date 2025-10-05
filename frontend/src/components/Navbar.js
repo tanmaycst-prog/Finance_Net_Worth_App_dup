@@ -21,6 +21,8 @@ const Navbar = ({ user, onLogout }) => {
     { path: '/', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/transactions', label: 'Transactions', icon: CreditCard },
     { path: '/budgets', label: 'Budgets', icon: Target },
+    { path: '/net-worth', label: 'Net Worth', icon: TrendingUp },
+    { path: '/assets', label: 'Assets', icon: Home },
     { path: '/scan', label: 'Scan Receipt', icon: Scan },
     { path: '/settings', label: 'Settings', icon: Settings },
   ];
