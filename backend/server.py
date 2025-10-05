@@ -38,6 +38,30 @@ ALGORITHM = "HS256"
 # LLM Integration
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
+# Supported currencies
+SUPPORTED_CURRENCIES = {
+    "USD": {"name": "US Dollar", "symbol": "$"},
+    "EUR": {"name": "Euro", "symbol": "€"},
+    "GBP": {"name": "British Pound", "symbol": "£"},
+    "JPY": {"name": "Japanese Yen", "symbol": "¥"},
+    "CAD": {"name": "Canadian Dollar", "symbol": "C$"},
+    "AUD": {"name": "Australian Dollar", "symbol": "A$"},
+    "CHF": {"name": "Swiss Franc", "symbol": "CHF"},
+    "CNY": {"name": "Chinese Yuan", "symbol": "¥"},
+    "INR": {"name": "Indian Rupee", "symbol": "₹"},
+    "KRW": {"name": "South Korean Won", "symbol": "₩"},
+    "SGD": {"name": "Singapore Dollar", "symbol": "S$"},
+    "NZD": {"name": "New Zealand Dollar", "symbol": "NZ$"},
+    "MXN": {"name": "Mexican Peso", "symbol": "$"},
+    "BRL": {"name": "Brazilian Real", "symbol": "R$"},
+    "ZAR": {"name": "South African Rand", "symbol": "R"},
+}
+
+# Exchange rate cache
+exchange_rate_cache = {}
+cache_timestamp = None
+CACHE_DURATION = 3600  # 1 hour in seconds
+
 # Create the main app
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
