@@ -303,8 +303,13 @@ const TransactionManager = () => {
                       <p className={`text-lg font-bold ${
                         transaction.type === 'income' ? 'text-emerald-600' : 'text-red-600'
                       }`}>
-                        {transaction.type === 'income' ? '+' : '-'}{formatCurrency(transaction.amount)}
+                        {transaction.type === 'income' ? '+' : '-'}{formatCurrency(transaction.amount, transaction.currency)}
                       </p>
+                      {transaction.currency !== 'USD' && transaction.amount_base && (
+                        <p className="text-xs text-gray-500">
+                          ≈ {formatCurrency(transaction.amount_base, 'USD')}
+                        </p>
+                      )}
                       <p className={`text-sm capitalize ${
                         transaction.type === 'income' ? 'text-emerald-600' : 'text-red-600'
                       }`}>
