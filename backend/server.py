@@ -285,6 +285,87 @@ async def convert_currency(amount: float, from_currency: str, to_currency: str) 
     logging.warning(f"Could not convert {from_currency} to {to_currency}")
     return amount, 1.0
 
+def generate_otp() -> str:
+    """Generate a 6-digit OTP"""
+    return f"{random.randint(100000, 999999)}"
+
+def normalize_phone_number(phone: str, country_code: str = "+1") -> str:
+    """Normalize phone number format"""
+    # Remove all non-digit characters
+    digits_only = re.sub(r'[^\d]', '', phone)
+    
+    # Add country code if not present
+    if not phone.startswith('+'):
+        if country_code.startswith('+'):
+            return f"{country_code}{digits_only}"
+        else:
+            return f"+{country_code}{digits_only}"
+    
+    return phone
+
+def validate_phone_number(phone: str) -> bool:
+    """Validate phone number format"""
+    # Basic validation for international phone numbers
+    pattern = r'^\+[1-9]\d{1,14}$'
+    return bool(re.match(pattern, phone))
+
+async def send_sms(phone_number: str, message: str) -> bool:
+    """Send SMS using external SMS service"""
+    try:
+        # For demo purposes, we'll log the OTP instead of sending real SMS
+        # In production, integrate with Twilio, AWS SNS, or similar service
+        
+        logging.info(f"SMS to {phone_number}: {message}")
+        
+        # Mock SMS sending - in production, replace with actual SMS service
+        if SMS_API_KEY == 'demo-key':
+            print(f"🔐 DEMO SMS - Phone: {phone_number}, Message: {message}")
+            return True
+        
+        # Example Twilio integration (commented out for demo)
+        # async with httpx.AsyncClient() as client:
+        #     response = await client.post(
+        #         f"https://api.twilio.com/2010-04-01/Accounts/{TWILIO_SID}/Messages.json",
+        #         auth=(TWILIO_SID, TWILIO_TOKEN),
+        #         data={
+        #             "From": TWILIO_PHONE,
+        #             "To": phone_number,
+        #             "Body": message
+        #         }
+        #     )
+        #     return response.status_code == 201
+        
+        return True
+    except Exception as e:
+        logging.error(f"Failed to send SMS: {str(e)}")
+        return False
+
+async def cleanup_expired_otps():
+    """Clean up expired OTP records"""
+    try:
+        cutoff_time = datetime.now(timezone.utc) - timedelta(hours=24)
+        await db.otp_records.delete_many({
+            "$or": [
+                {"expires_at": {"$lt": datetime.now(timezone.utc)}},
+                {"created_at": {"$lt": cutoff_time}}
+            ]
+        })
+    except Exception as e:
+        logging.error(f"Failed to cleanup expired OTPs: {str(e)}")
+
+async def check_otp_rate_limit(phone_number: str) -> bool:
+    """Check if phone number has exceeded OTP request rate limit"""
+    try:
+        cutoff_time = datetime.now(timezone.utc) - timedelta(seconds=OTP_RATE_LIMIT_WINDOW)
+        count = await db.otp_records.count_documents({
+            "phone_number": phone_number,
+            "created_at": {"$gt": cutoff_time}
+        })
+        return count < OTP_MAX_REQUESTS_PER_WINDOW
+    except Exception as e:
+        logging.error(f"Failed to check OTP rate limit: {str(e)}")
+        return False
+
 # Routes
 @api_router.post("/auth/register")
 async def register(user_data: UserCreate):
