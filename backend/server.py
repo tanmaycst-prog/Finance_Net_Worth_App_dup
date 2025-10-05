@@ -462,10 +462,11 @@ async def scan_receipt(file: UploadFile = File(...), current_user: User = Depend
   "merchant": "<merchant/store name>",
   "date": "<date in YYYY-MM-DD format>",
   "category": "<suggested category: groceries, dining, shopping, transportation, utilities, healthcare, entertainment, or other>",
+  "currency": "<currency code like USD, EUR, GBP based on receipt location/currency symbols>",
   "raw_text": "<all text visible in the image>"
 }
 
-If any information is not clearly visible, use null for that field. Focus on accuracy over guessing."""
+If any information is not clearly visible, use null for that field. Focus on accuracy over guessing. For currency, look for currency symbols ($, €, £, ¥, etc.) or country context to determine the likely currency."""
             
             message = UserMessage(
                 text=prompt,
