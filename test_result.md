@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Personal Finance App with AI Receipt Scanning - Users are being repeatedly redirected to /auth page even after successful login, making the app unusable for navigation"
+user_problem_statement: "Personal Finance App - User reported two specific errors: 1) Base Currency Change Error in Settings - currency update fails when trying to change from USD to another currency (EUR, GBP, JPY), 2) Country Selection Error in Phone Login - selecting different countries from dropdown causes errors when trying to change country code from default (+1)"
 
 backend:
   - task: "User Authentication System"
