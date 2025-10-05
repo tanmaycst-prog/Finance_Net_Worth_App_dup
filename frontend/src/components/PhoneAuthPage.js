@@ -64,6 +64,18 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
     country_code: '+1',
     phone_number: ''
   });
+
+  // Safe state updater for phone data
+  const updatePhoneData = (updates) => {
+    try {
+      setPhoneData(prevData => ({
+        ...prevData,
+        ...updates
+      }));
+    } catch (error) {
+      console.error('Error updating phone data:', error);
+    }
+  };
   const [otpData, setOtpData] = useState({
     otp_code: '',
     phone_number: ''
