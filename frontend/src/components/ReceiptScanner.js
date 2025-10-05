@@ -59,6 +59,15 @@ const ReceiptScanner = () => {
     }
   };
 
+  const fetchCurrencies = async () => {
+    try {
+      const response = await axios.get('/currencies');
+      setCurrencies(response.data);
+    } catch (error) {
+      console.error('Failed to load currencies');
+    }
+  };
+
   const handleFileSelect = (event) => {
     const file = event.target.files[0];
     if (file && file.type.startsWith('image/')) {
