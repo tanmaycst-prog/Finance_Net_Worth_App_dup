@@ -29,6 +29,7 @@ const Dashboard = () => {
   useEffect(() => {
     fetchDashboardData();
     fetchRecentTransactions();
+    fetchCurrencies();
   }, []);
 
   const fetchDashboardData = async () => {
