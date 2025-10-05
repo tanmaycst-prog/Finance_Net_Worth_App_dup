@@ -822,6 +822,28 @@ async def update_user_preferences(preferences: UserPreferencesUpdate, current_us
     
     return {"message": "Base currency updated successfully", "base_currency": preferences.base_currency}
 
+@api_router.get("/auth/methods")
+async def get_auth_methods():
+    return {
+        "supported_methods": ["email", "phone"],
+        "phone_auth": {
+            "supported_countries": [
+                {"code": "+1", "name": "United States/Canada"},
+                {"code": "+44", "name": "United Kingdom"},
+                {"code": "+91", "name": "India"},
+                {"code": "+86", "name": "China"},
+                {"code": "+81", "name": "Japan"},
+                {"code": "+49", "name": "Germany"},
+                {"code": "+33", "name": "France"},
+                {"code": "+61", "name": "Australia"},
+                {"code": "+55", "name": "Brazil"},
+                {"code": "+27", "name": "South Africa"}
+            ],
+            "otp_expiry_minutes": OTP_EXPIRY_MINUTES,
+            "max_attempts": OTP_MAX_ATTEMPTS
+        }
+    }
+
 # Include the router
 app.include_router(api_router)
 
