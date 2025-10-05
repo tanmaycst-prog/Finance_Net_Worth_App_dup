@@ -156,6 +156,14 @@ class CurrencyRate(BaseModel):
 class UserPreferencesUpdate(BaseModel):
     base_currency: str
 
+class PasswordResetRequest(BaseModel):
+    email: str
+
+class PasswordResetConfirm(BaseModel):
+    email: str
+    reset_code: str
+    new_password: str
+
 class PhoneAuthRequest(BaseModel):
     phone_number: str
     country_code: str = "+1"
