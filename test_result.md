@@ -173,9 +173,7 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus:
-    - "Settings Currency Change"
-    - "Phone Auth Country Selection"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
