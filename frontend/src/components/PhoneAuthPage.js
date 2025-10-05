@@ -237,16 +237,27 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
   };
 
   const getRemainingTime = () => {
-    if (!otpExpiry) return 0;
-    const now = new Date().getTime();
-    const timeLeft = Math.max(0, otpExpiry - now);
-    return Math.ceil(timeLeft / 1000);
+    try {
+      if (!otpExpiry || typeof otpExpiry !== 'number') return 0;
+      const now = new Date().getTime();
+      const timeLeft = Math.max(0, otpExpiry - now);
+      return Math.ceil(timeLeft / 1000);
+    } catch (error) {
+      console.error('getRemainingTime error:', error);
+      return 0;
+    }
   };
 
   const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+    try {
+      if (typeof seconds !== 'number' || isNaN(seconds)) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    } catch (error) {
+      console.error('formatTime error:', error);
+      return '0:00';
+    }
   };
 
   return (
