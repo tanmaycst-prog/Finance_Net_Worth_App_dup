@@ -71,10 +71,13 @@ class Transaction(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     user_id: str
     amount: float
+    currency: str
+    amount_base: float  # Amount converted to user's base currency
     category: str
     description: str
     type: str
     date: str
+    exchange_rate: float = 1.0  # Rate used for conversion
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class BudgetCreate(BaseModel):
