@@ -355,15 +355,20 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
                   </p>
                 </div>
 
-                {/* Demo Help */}
-                <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                  <div className="text-sm text-blue-700">
-                    <p className="font-medium">Demo Mode: Finding Your Code</p>
-                    <p className="mt-1">
-                      Open browser developer tools → Console tab → Look for "🔐 DEMO SMS" message with your 6-digit code
-                    </p>
+                {/* Demo OTP Display */}
+                {demoOtp && (
+                  <div className="mt-4 p-4 bg-emerald-50 rounded-lg border border-emerald-200">
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-emerald-900 mb-2">Demo Mode - Your Verification Code:</p>
+                      <p className="text-3xl font-mono font-bold text-emerald-700 tracking-wider">
+                        {demoOtp}
+                      </p>
+                      <p className="text-xs text-emerald-600 mt-2">
+                        Copy this code and paste it above ↑
+                      </p>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Change Phone Number */}
                 <div className="text-center pt-4 border-t">
