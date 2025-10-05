@@ -479,20 +479,43 @@ const ReceiptScanner = () => {
                   
                   <form onSubmit={(e) => { e.preventDefault(); handleCreateTransaction(); }} className="space-y-4">
                     <div className="grid grid-cols-1 gap-4">
-                      <div>
-                        <Label htmlFor="amount">Amount *</Label>
-                        <Input
-                          id="amount"
-                          type="number"
-                          step="0.01"
-                          placeholder="0.00"
-                          value={transactionData.amount}
-                          onChange={(e) => setTransactionData({...transactionData, amount: e.target.value})}
-                          required
-                          className="input"
-                          data-testid="transaction-amount"
-                          readOnly={!editMode && scanResult}
-                        />
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label htmlFor="amount">Amount *</Label>
+                          <Input
+                            id="amount"
+                            type="number"
+                            step="0.01"
+                            placeholder="0.00"
+                            value={transactionData.amount}
+                            onChange={(e) => setTransactionData({...transactionData, amount: e.target.value})}
+                            required
+                            className="input"
+                            data-testid="transaction-amount"
+                            readOnly={!editMode && scanResult}
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="receipt-currency">Currency *</Label>
+                          <Select 
+                            value={transactionData.currency}
+                            onValueChange={(value) => setTransactionData({...transactionData, currency: value})}
+                            disabled={!editMode && scanResult}
+                            required
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select currency" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Object.entries(currencies).map(([code, info]) => (
+                                <SelectItem key={code} value={code}>
+                                  {info.symbol} {code}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
                       
                       <div>
