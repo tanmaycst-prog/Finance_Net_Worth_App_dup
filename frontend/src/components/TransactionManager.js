@@ -35,7 +35,7 @@ const TransactionManager = () => {
     description: '',
     type: 'expense',
     date: new Date().toISOString().split('T')[0],
-    currency: 'USD'
+    currency: 'USD' // Will be updated to user's base currency
   });
 
   useEffect(() => {
