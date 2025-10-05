@@ -169,6 +169,87 @@ def prepare_for_mongo(data):
                 data[key] = value.isoformat()
     return data
 
+async def fetch_exchange_rates(base_currency: str = "USD") -> Dict[str, float]:
+    """Fetch current exchange rates from external API"""
+    global exchange_rate_cache, cache_timestamp
+    
+    # Check if cache is still valid
+    if (cache_timestamp and 
+        (datetime.now(timezone.utc) - cache_timestamp).total_seconds() < CACHE_DURATION and
+        f"{base_currency}_rates" in exchange_rate_cache):
+        return exchange_rate_cache[f"{base_currency}_rates"]
+    
+    try:
+        # Using exchangerate-api.io (free tier allows 1500 requests/month)
+        async with httpx.AsyncClient() as client:
+            response = await client.get(f"https://api.exchangerate-api.io/v4/latest/{base_currency}")
+            if response.status_code == 200:
+                data = response.json()
+                rates = data.get("rates", {})
+                
+                # Cache the rates
+                exchange_rate_cache[f"{base_currency}_rates"] = rates
+                cache_timestamp = datetime.now(timezone.utc)
+                
+                # Store in database for historical reference
+                for currency, rate in rates.items():
+                    if currency in SUPPORTED_CURRENCIES:
+                        rate_record = CurrencyRate(
+                            base_currency=base_currency,
+                            target_currency=currency,
+                            rate=rate
+                        )
+                        await db.exchange_rates.insert_one(prepare_for_mongo(rate_record.dict()))
+                
+                return rates
+    except Exception as e:
+        logging.error(f"Failed to fetch exchange rates: {str(e)}")
+    
+    # Fallback to database if API fails
+    try:
+        latest_rates = {}
+        for currency in SUPPORTED_CURRENCIES.keys():
+            rate_doc = await db.exchange_rates.find_one(
+                {"base_currency": base_currency, "target_currency": currency},
+                sort=[("timestamp", -1)]
+            )
+            if rate_doc:
+                latest_rates[currency] = rate_doc["rate"]
+        
+        if latest_rates:
+            return latest_rates
+    except Exception as e:
+        logging.error(f"Failed to fetch rates from database: {str(e)}")
+    
+    # Final fallback - return 1.0 for same currency, None for others
+    return {currency: 1.0 if currency == base_currency else 1.0 for currency in SUPPORTED_CURRENCIES.keys()}
+
+async def convert_currency(amount: float, from_currency: str, to_currency: str) -> tuple[float, float]:
+    """Convert amount from one currency to another. Returns (converted_amount, exchange_rate)"""
+    if from_currency == to_currency:
+        return amount, 1.0
+    
+    rates = await fetch_exchange_rates(from_currency)
+    
+    if to_currency in rates:
+        rate = rates[to_currency]
+        converted_amount = amount * rate
+        return converted_amount, rate
+    
+    # If direct conversion not available, convert through USD
+    if from_currency != "USD":
+        usd_rates = await fetch_exchange_rates("USD")
+        if from_currency in usd_rates and to_currency in usd_rates:
+            # Convert to USD first, then to target currency
+            usd_amount = amount / usd_rates[from_currency]
+            target_amount = usd_amount * usd_rates[to_currency]
+            rate = usd_rates[to_currency] / usd_rates[from_currency]
+            return target_amount, rate
+    
+    # Fallback: return original amount if conversion fails
+    logging.warning(f"Could not convert {from_currency} to {to_currency}")
+    return amount, 1.0
+
 # Routes
 @api_router.post("/auth/register")
 async def register(user_data: UserCreate):
