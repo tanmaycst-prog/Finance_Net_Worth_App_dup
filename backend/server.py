@@ -65,6 +65,28 @@ exchange_rate_cache = {}
 cache_timestamp = None
 CACHE_DURATION = 3600  # 1 hour in seconds
 
+# Asset and Liability Categories
+ASSET_CATEGORIES = {
+    "cash": {"name": "Cash & Cash Equivalents", "description": "Physical cash, checking accounts, savings accounts"},
+    "real_estate": {"name": "Real Estate", "description": "Primary residence, investment properties, land"},
+    "investments": {"name": "Investments", "description": "Stocks, bonds, mutual funds, ETFs"},
+    "retirement": {"name": "Retirement Accounts", "description": "401(k), IRA, pension funds"},
+    "vehicles": {"name": "Vehicles", "description": "Cars, motorcycles, boats, aircraft"},
+    "valuables": {"name": "Valuables & Collectibles", "description": "Jewelry, art, antiques, collectibles"},
+    "business": {"name": "Business Interests", "description": "Business equity, partnerships"},
+    "other_assets": {"name": "Other Assets", "description": "Personal property, equipment, other valuable items"}
+}
+
+LIABILITY_CATEGORIES = {
+    "mortgage": {"name": "Mortgages", "description": "Home mortgages, property loans"},
+    "auto_loan": {"name": "Auto Loans", "description": "Car loans, vehicle financing"},
+    "credit_cards": {"name": "Credit Card Debt", "description": "Credit card balances, revolving credit"},
+    "student_loans": {"name": "Student Loans", "description": "Education loans, student debt"},
+    "personal_loans": {"name": "Personal Loans", "description": "Personal loans, lines of credit"},
+    "business_debt": {"name": "Business Debt", "description": "Business loans, commercial debt"},
+    "other_debt": {"name": "Other Debt", "description": "Medical debt, taxes owed, other liabilities"}
+}
+
 # OTP Configuration
 OTP_EXPIRY_MINUTES = 5
 OTP_MAX_ATTEMPTS = 3
