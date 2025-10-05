@@ -54,14 +54,37 @@ const Settings = () => {
 
     setUpdating(true);
     try {
-      await axios.put('/user/preferences', {
+      const response = await axios.put('/user/preferences', {
         base_currency: selectedCurrency
       });
       
+      // Update local user state
       setCurrentUser({ ...currentUser, base_currency: selectedCurrency });
-      toast.success(`Base currency updated to ${selectedCurrency}. All amounts will be recalculated.`);
+      
+      // Show success message with update details
+      const updateDetails = response.data;
+      if (updateDetails.transactions_updated || updateDetails.budgets_updated) {
+        toast.success(
+          `Base currency updated to ${selectedCurrency}! ` +
+          `Recalculated ${updateDetails.transactions_updated || 0} transactions and ${updateDetails.budgets_updated || 0} budgets.`
+        );
+      } else {
+        toast.success(`Base currency updated to ${selectedCurrency}!`);
+      }
+      
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to update currency');
+      console.error('Currency update error:', error);
+      
+      // Provide more specific error messages
+      if (error.response?.status === 400) {
+        toast.error('Invalid currency selected. Please choose a supported currency.');
+      } else if (error.response?.status === 500) {
+        toast.error('Server error while updating currency. Please try again later.');
+      } else if (error.code === 'NETWORK_ERROR' || !error.response) {
+        toast.error('Network error. Please check your connection and try again.');
+      } else {
+        toast.error(error.response?.data?.detail || 'Failed to update currency. Please try again.');
+      }
     } finally {
       setUpdating(false);
     }
