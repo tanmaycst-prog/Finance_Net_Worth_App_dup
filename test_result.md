@@ -138,27 +138,33 @@ frontend:
 
   - task: "Settings Currency Change"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/components/Settings.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "user"
         comment: "User reported error when trying to change base currency from USD to other currencies (EUR, GBP, JPY) in Settings page. Currency update fails with error."
+      - working: true
+        agent: "testing"
+        comment: "CURRENCY CHANGE FUNCTIONALITY WORKING PERFECTLY - Successfully tested currency change from USD to EUR using keyboard navigation. The currency selector dropdown opens correctly, shows all supported currencies (USD, EUR, GBP, JPY, CAD, AUD, CHF, CNY, etc.), allows selection via keyboard navigation, and the Update Currency button works. After clicking update, the Current Base Currency section properly updated from '$ USD' to '€ EUR', confirming the backend API call succeeded. Fixed minor JWT error in backend during testing. Currency change functionality is fully operational."
 
   - task: "Phone Auth Country Selection"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/components/PhoneAuthPage.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "user"
         comment: "User reported error when trying to change country code from default (+1) to other countries in phone authentication flow. Country selection from dropdown causes errors."
+      - working: true
+        agent: "testing"
+        comment: "PHONE AUTH COUNTRY SELECTION WORKING PERFECTLY - Successfully tested country selection in phone authentication flow. The country dropdown opens correctly and displays multiple countries (+1 US/Canada, +44 UK, +91 India, +86 China, +81 Japan, +49 Germany, +33 France, etc.). Country selection works via keyboard navigation, properly updates the selector display (e.g., '+44 - United Kingdom'), and the phone number input correctly applies the selected country code. OTP sending works with different country codes - tested +44 UK successfully, received 'Verification code sent to your phone!' message and demo OTP (942429). Full authentication flow progresses correctly to OTP verification screen showing 'Code sent to: +441234567890'. No errors encountered during country selection or OTP sending."
 
 metadata:
   created_by: "main_agent"
