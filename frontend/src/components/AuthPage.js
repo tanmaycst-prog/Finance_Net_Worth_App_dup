@@ -8,6 +8,7 @@ import { Eye, EyeOff, Wallet, TrendingUp, Scan, PieChart, Phone, Mail } from 'lu
 import axios from 'axios';
 import { toast } from 'sonner';
 import PhoneAuthPage from './PhoneAuthPage';
+import ForgotPasswordPage from './ForgotPasswordPage';
 
 const AuthPage = ({ onLogin }) => {
   const [authMethod, setAuthMethod] = useState('email'); // 'email' or 'phone'
