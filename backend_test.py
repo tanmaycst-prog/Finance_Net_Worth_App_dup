@@ -318,6 +318,47 @@ class PersonalFinanceAPITester:
             return True
         return False
 
+    def test_token_expiry_structure(self):
+        """Test JWT token structure and expiry"""
+        if not hasattr(self, 'token') or not self.token:
+            self.log_test("Token Structure Test", False, "No valid token available")
+            return False
+            
+        # Decode token to check structure (without verification for testing)
+        import jwt
+        try:
+            # Decode without verification to check structure
+            decoded = jwt.decode(self.token, options={"verify_signature": False})
+            
+            required_fields = ['user_id', 'exp']
+            missing_fields = [field for field in required_fields if field not in decoded]
+            
+            if missing_fields:
+                self.log_test("JWT Token Structure", False, f"Missing fields: {missing_fields}")
+                return False
+            else:
+                self.log_test("JWT Token Structure", True, "Token contains required fields")
+                return True
+                
+        except Exception as e:
+            self.log_test("JWT Token Structure", False, f"Failed to decode token: {str(e)}")
+            return False
+
+    def test_auth_endpoints_without_token(self):
+        """Test protected endpoints without authentication token"""
+        old_token = self.token
+        self.token = None
+        
+        success, response = self.run_test(
+            "Protected Endpoint Without Token",
+            "GET",
+            "auth/me",
+            403,  # Should return 403 Forbidden
+        )
+        
+        self.token = old_token
+        return success
+
     def test_invalid_login(self):
         """Test login with invalid credentials"""
         login_data = {
