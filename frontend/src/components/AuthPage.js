@@ -205,14 +205,14 @@ const AuthPage = ({ onLogin }) => {
                     </div>
                     
                     <button 
-                      type="submit" 
-                      className="btn-primary w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2"
+                      type="button"
+                      className="w-full bg-emerald-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50"
                       disabled={isLoading}
                       data-testid="login-submit"
                       onClick={(e) => {
-                        console.log('🖱️ Native button onClick fired', e);
-                        console.log('🖱️ Current isLoading:', isLoading);
-                        console.log('🖱️ Button disabled:', isLoading);
+                        e.preventDefault();
+                        console.log('🖱️ SIMPLE button clicked!', e);
+                        handleLogin(e);
                       }}
                     >
                       {isLoading ? 'Signing in...' : 'Sign In'}
