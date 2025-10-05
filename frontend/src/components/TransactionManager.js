@@ -107,11 +107,17 @@ const TransactionManager = () => {
     }
   };
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
+  const formatCurrency = (amount, currency = 'USD') => {
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currency
+      }).format(amount);
+    } catch (error) {
+      // Fallback if currency is not supported
+      const symbol = currencies[currency]?.symbol || '$';
+      return `${symbol}${amount.toFixed(2)}`;
+    }
   };
 
   const formatDate = (dateString) => {
