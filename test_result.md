@@ -136,6 +136,30 @@ frontend:
         agent: "testing"
         comment: "COMPREHENSIVE TESTING COMPLETED - Authentication flow is working perfectly. Login button is clickable, form submission works, user successfully logs in and redirects to dashboard. Navigation between pages works while logged in. Logout functionality works correctly. The original issue reported (onClick/onSubmit events not firing) is NOT present - all React events are working correctly. Console logs show successful API calls and proper token handling."
 
+  - task: "Settings Currency Change"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/Settings.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "user"
+        comment: "User reported error when trying to change base currency from USD to other currencies (EUR, GBP, JPY) in Settings page. Currency update fails with error."
+
+  - task: "Phone Auth Country Selection"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/PhoneAuthPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "user"
+        comment: "User reported error when trying to change country code from default (+1) to other countries in phone authentication flow. Country selection from dropdown causes errors."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
