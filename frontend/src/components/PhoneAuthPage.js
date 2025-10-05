@@ -357,7 +357,7 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
                   <Label htmlFor="phone">Phone Number</Label>
                   <div className="flex">
                     <div className="flex items-center px-3 bg-gray-100 border border-r-0 border-gray-300 rounded-l-lg">
-                      <span className="text-gray-600 font-medium">{phoneData.country_code}</span>
+                      <span className="text-gray-600 font-medium">{phoneData?.country_code || '+1'}</span>
                     </div>
                     <Input
                       id="phone"
