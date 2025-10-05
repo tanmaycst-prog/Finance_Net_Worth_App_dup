@@ -863,6 +863,21 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+@app.on_event("startup")
+async def startup_event():
+    # Schedule periodic OTP cleanup
+    asyncio.create_task(periodic_otp_cleanup())
+
+async def periodic_otp_cleanup():
+    """Periodically clean up expired OTPs"""
+    while True:
+        try:
+            await cleanup_expired_otps()
+            await asyncio.sleep(3600)  # Run every hour
+        except Exception as e:
+            logging.error(f"Error in periodic OTP cleanup: {str(e)}")
+            await asyncio.sleep(3600)
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
