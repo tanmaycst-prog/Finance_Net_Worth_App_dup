@@ -83,6 +83,33 @@ function App() {
             <Route path="*" element={<Navigate to="/auth" />} />
           )}
         </Routes>
+        
+        <Toaster 
+          position="top-right"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: 'white',
+              color: '#1f2937',
+              border: '1px solid #e5e7eb',
+              fontSize: '14px',
+            },
+            success: {
+              style: {
+                background: '#f0fdf4',
+                color: '#166534',
+                border: '1px solid #bbf7d0',
+              },
+            },
+            error: {
+              style: {
+                background: '#fef2f2',
+                color: '#dc2626',
+                border: '1px solid #fecaca',
+              },
+            },
+          }}
+        />
       </div>
     </Router>
   );
