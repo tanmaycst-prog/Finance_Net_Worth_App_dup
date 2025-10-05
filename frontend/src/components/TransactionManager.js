@@ -39,10 +39,21 @@ const TransactionManager = () => {
   });
 
   useEffect(() => {
+    fetchUserData();
     fetchTransactions();
     fetchCategories();
     fetchCurrencies();
   }, []);
+
+  // Update default currency when user data is loaded
+  useEffect(() => {
+    if (currentUser?.base_currency) {
+      setNewTransaction(prev => ({
+        ...prev,
+        currency: currentUser.base_currency
+      }));
+    }
+  }, [currentUser]);
 
   const fetchTransactions = async () => {
     try {
