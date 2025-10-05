@@ -489,9 +489,10 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
               <span>Works on any device</span>
             </div>
           </div>
+          </div>
         </div>
       </div>
-    </div>
+    </PhoneAuthErrorBoundary>
   );
 };
 
