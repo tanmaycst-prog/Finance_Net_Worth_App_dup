@@ -91,7 +91,10 @@ class Budget(BaseModel):
     user_id: str
     category: str
     limit: float
+    currency: str
+    limit_base: float  # Limit converted to user's base currency
     month: str
+    exchange_rate: float = 1.0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ReceiptScanResult(BaseModel):
