@@ -8,7 +8,7 @@ from PIL import Image
 import io
 
 class PersonalFinanceAPITester:
-    def __init__(self, base_url="https://scanpay-11.preview.emergentagent.com"):
+    def __init__(self, base_url="https://aifinance-1.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.token = None
