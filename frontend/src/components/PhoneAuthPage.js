@@ -260,14 +260,15 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
                   )}
                 </Button>
 
-                {/* Security Info */}
-                <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                {/* Demo Notice */}
+                <div className="mt-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
                   <div className="flex items-start gap-3">
-                    <Shield className="w-5 h-5 text-blue-600 mt-0.5" />
+                    <Shield className="w-5 h-5 text-yellow-600 mt-0.5" />
                     <div className="text-sm">
-                      <p className="font-medium text-blue-900">Secure & Private</p>
-                      <p className="text-blue-700">
-                        Your phone number is encrypted and never shared. SMS verification ensures secure access to your account.
+                      <p className="font-medium text-yellow-900">Demo Mode Active</p>
+                      <p className="text-yellow-700">
+                        SMS codes are displayed in the backend console logs. After clicking "Send Code", 
+                        check the browser's developer console or backend logs for your 6-digit verification code.
                       </p>
                     </div>
                   </div>
