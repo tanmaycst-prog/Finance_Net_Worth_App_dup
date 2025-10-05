@@ -47,6 +47,7 @@ const ReceiptScanner = () => {
 
   React.useEffect(() => {
     fetchCategories();
+    fetchCurrencies();
   }, []);
 
   const fetchCategories = async () => {
