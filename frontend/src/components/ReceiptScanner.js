@@ -129,7 +129,8 @@ const ReceiptScanner = () => {
         category: response.data.category || '',
         description: response.data.merchant || 'Receipt transaction',
         date: response.data.date || new Date().toISOString().split('T')[0],
-        type: 'expense'
+        type: 'expense',
+        currency: response.data.currency || 'USD'
       });
       
       toast.success('Receipt scanned successfully!');
