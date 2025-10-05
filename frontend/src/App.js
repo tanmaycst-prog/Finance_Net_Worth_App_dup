@@ -11,6 +11,8 @@ import TransactionManager from './components/TransactionManager';
 import BudgetManager from './components/BudgetManager';
 import ReceiptScanner from './components/ReceiptScanner';
 import Settings from './components/Settings';
+import NetWorth from './components/NetWorth';
+import AssetsLiabilities from './components/AssetsLiabilities';
 import Navbar from './components/Navbar';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
