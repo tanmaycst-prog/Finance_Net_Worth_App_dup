@@ -23,6 +23,7 @@ const BudgetManager = () => {
   const [budgets, setBudgets] = useState([]);
   const [dashboardData, setDashboardData] = useState(null);
   const [categories, setCategories] = useState({ expense: [] });
+  const [currencies, setCurrencies] = useState({});
   const [loading, setLoading] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingBudget, setEditingBudget] = useState(null);
