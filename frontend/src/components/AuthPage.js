@@ -199,6 +199,17 @@ const AuthPage = ({ onLogin }) => {
                     >
                       {isLoading ? 'Signing in...' : 'Sign In'}
                     </Button>
+                    
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        onClick={() => setAuthMethod('forgot')}
+                        className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+                        data-testid="forgot-password-link"
+                      >
+                        Forgot your password?
+                      </button>
+                    </div>
                   </form>
                 </TabsContent>
                 
