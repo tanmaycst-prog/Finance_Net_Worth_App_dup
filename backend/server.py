@@ -282,7 +282,7 @@ async def scan_receipt(file: UploadFile = File(...), current_user: User = Depend
                 api_key=EMERGENT_LLM_KEY,
                 session_id=f"receipt-scan-{uuid.uuid4()}",
                 system_message="You are a financial assistant that analyzes receipt images to extract transaction information."
-            ).with_model("openai", "gpt-5")
+            ).with_model("gemini", "gemini-2.0-flash")
             
             # Create file content for analysis
             image_file = FileContentWithMimeType(
