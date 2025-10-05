@@ -508,7 +508,7 @@ ald-100 rounded-full flex items-center justify-center">
                           <p className="text-lg font-bold text-red-600">
                             {formatCurrency(liability.amount_base || liability.amount)}
                           </p>
-                          {liability.currency !== 'USD' && (
+                          {liability.currency !== (currentUser?.base_currency || 'USD') && (
                             <p className="text-sm text-gray-500">
                               {formatCurrency(liability.amount, liability.currency)}
                             </p>
