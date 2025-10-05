@@ -209,6 +209,11 @@ const AuthPage = ({ onLogin }) => {
                       className="btn-primary w-full"
                       disabled={isLoading}
                       data-testid="login-submit"
+                      onClick={(e) => {
+                        console.log('🖱️ Button onClick fired', e);
+                        console.log('🖱️ Current isLoading:', isLoading);
+                        console.log('🖱️ Button disabled:', isLoading);
+                      }}
                     >
                       {isLoading ? 'Signing in...' : 'Sign In'}
                     </Button>
