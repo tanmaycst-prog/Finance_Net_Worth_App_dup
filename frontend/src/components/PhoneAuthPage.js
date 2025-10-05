@@ -1,5 +1,45 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+
+// Error Boundary Component
+class PhoneAuthErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('Phone Auth Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <Card className="w-full max-w-md">
+            <CardHeader className="text-center">
+              <CardTitle className="text-red-600">Phone Verification Error</CardTitle>
+              <CardDescription>Something went wrong. Please try again.</CardDescription>
+            </CardHeader>
+            <CardContent className="text-center">
+              <button 
+                onClick={() => window.location.reload()} 
+                className="bg-emerald-600 text-white px-4 py-2 rounded"
+              >
+                Reload Page
+              </button>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
