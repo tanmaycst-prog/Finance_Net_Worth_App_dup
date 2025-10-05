@@ -115,14 +115,17 @@ const AssetsLiabilities = () => {
     }
   };
 
-  const formatCurrency = (amount, currency = 'USD') => {
+  const formatCurrency = (amount, currency = null) => {
     try {
+      // Use user's base currency if no currency specified
+      const currencyToUse = currency || currentUser?.base_currency || 'USD';
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: currency
+        currency: currencyToUse
       }).format(amount);
     } catch (error) {
-      const symbol = currencies[currency]?.symbol || '$';
+      const currencyToUse = currency || currentUser?.base_currency || 'USD';
+      const symbol = currencies[currencyToUse]?.symbol || '$';
       return `${symbol}${amount.toLocaleString()}`;
     }
   };
