@@ -41,7 +41,8 @@ const ReceiptScanner = () => {
     category: '',
     description: '',
     date: new Date().toISOString().split('T')[0],
-    type: 'expense'
+    type: 'expense',
+    currency: 'USD'
   });
 
   React.useEffect(() => {
