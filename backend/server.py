@@ -65,6 +65,16 @@ exchange_rate_cache = {}
 cache_timestamp = None
 CACHE_DURATION = 3600  # 1 hour in seconds
 
+# OTP Configuration
+OTP_EXPIRY_MINUTES = 5
+OTP_MAX_ATTEMPTS = 3
+OTP_RATE_LIMIT_WINDOW = 3600  # 1 hour
+OTP_MAX_REQUESTS_PER_WINDOW = 3
+
+# SMS Configuration (Using a mock service for demo)
+SMS_SERVICE_URL = "https://api.example-sms.com/send"  # Replace with actual SMS service
+SMS_API_KEY = os.environ.get('SMS_API_KEY', 'demo-key')
+
 # Create the main app
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
