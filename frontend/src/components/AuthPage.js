@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import PhoneAuthPage from './PhoneAuthPage';
 
 const AuthPage = ({ onLogin }) => {
+  const [authMethod, setAuthMethod] = useState('email'); // 'email' or 'phone'
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loginData, setLoginData] = useState({ email: '', password: '' });
