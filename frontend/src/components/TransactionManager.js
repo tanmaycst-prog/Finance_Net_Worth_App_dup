@@ -55,6 +55,15 @@ const TransactionManager = () => {
     }
   }, [currentUser]);
 
+  const fetchUserData = async () => {
+    try {
+      const response = await axios.get('/auth/me');
+      setCurrentUser(response.data);
+    } catch (error) {
+      console.error('Failed to load user data:', error);
+    }
+  };
+
   const fetchTransactions = async () => {
     try {
       const response = await axios.get('/transactions');
