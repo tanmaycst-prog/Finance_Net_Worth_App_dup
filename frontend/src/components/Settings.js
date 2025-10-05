@@ -20,6 +20,17 @@ const Settings = () => {
   const [updating, setUpdating] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  // Safe currency updater to prevent runtime errors
+  const updateSelectedCurrency = (currency) => {
+    try {
+      if (currency && typeof currency === 'string') {
+        setSelectedCurrency(currency);
+      }
+    } catch (error) {
+      console.error('Error updating selected currency:', error);
+    }
+  };
+
   useEffect(() => {
     fetchUserData();
     fetchCurrencies();
