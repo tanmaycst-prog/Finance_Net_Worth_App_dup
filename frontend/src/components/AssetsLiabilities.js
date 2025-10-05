@@ -67,6 +67,15 @@ const AssetsLiabilities = () => {
     }
   }, [currentUser]);
 
+  const fetchUserData = async () => {
+    try {
+      const response = await axios.get('/auth/me');
+      setCurrentUser(response.data);
+    } catch (error) {
+      console.error('Failed to load user data:', error);
+    }
+  };
+
   const fetchData = async () => {
     try {
       const [assetsRes, liabilitiesRes] = await Promise.all([
