@@ -10,6 +10,7 @@ import Dashboard from './components/Dashboard';
 import TransactionManager from './components/TransactionManager';
 import BudgetManager from './components/BudgetManager';
 import ReceiptScanner from './components/ReceiptScanner';
+import Settings from './components/Settings';
 import Navbar from './components/Navbar';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
