@@ -79,6 +79,7 @@ function App() {
               <Route path="/transactions" element={<TransactionManager />} />
               <Route path="/budgets" element={<BudgetManager />} />
               <Route path="/scan" element={<ReceiptScanner />} />
+              <Route path="/settings" element={<Settings />} />
             </>
           ) : (
             <Route path="*" element={<Navigate to="/auth" />} />
