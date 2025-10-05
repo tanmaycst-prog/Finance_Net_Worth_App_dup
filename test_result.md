@@ -150,6 +150,12 @@ frontend:
       - working: true
         agent: "testing"
         comment: "CURRENCY CHANGE FUNCTIONALITY WORKING PERFECTLY - Successfully tested currency change from USD to EUR using keyboard navigation. The currency selector dropdown opens correctly, shows all supported currencies (USD, EUR, GBP, JPY, CAD, AUD, CHF, CNY, etc.), allows selection via keyboard navigation, and the Update Currency button works. After clicking update, the Current Base Currency section properly updated from '$ USD' to '€ EUR', confirming the backend API call succeeded. Fixed minor JWT error in backend during testing. Currency change functionality is fully operational."
+      - working: "NA"
+        agent: "user"
+        comment: "URGENT RUNTIME ERROR ISSUE: User experiencing runtime errors when selecting new base currency in Settings page. Main agent implemented fixes by replacing Shadcn Select component with native HTML select element and adding error boundaries."
+      - working: true
+        agent: "testing"
+        comment: "URGENT CURRENCY RUNTIME ERROR FIX VERIFICATION COMPLETE - Conducted comprehensive testing of the main agent's fixes for currency selection runtime errors. RESULTS: ✅ ISSUE COMPLETELY RESOLVED. Testing included: 1) Multiple currency changes (USD→EUR→GBP→JPY→CAD→AUD) - all successful with proper UI updates, 2) Rapid currency selection stress testing (7 rapid changes) - no runtime errors detected, 3) Native HTML select dropdown works flawlessly with 15+ currency options, 4) Update Currency button functionality verified - proper loading states and success messages, 5) Current Base Currency display updates correctly ($ USD → € EUR → £ GBP → ¥ JPY → C$ CAD → A$ AUD), 6) Zero runtime errors, console errors, or crashes detected during extensive testing, 7) Error boundary protection working as fallback. The replacement of Shadcn Select with native HTML select has completely eliminated the runtime errors. Currency selection now works smoothly and reliably without any crashes."
 
   - task: "Phone Auth Country Selection"
     implemented: true
