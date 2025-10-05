@@ -81,6 +81,8 @@ function App() {
               <Route path="/transactions" element={<TransactionManager />} />
               <Route path="/budgets" element={<BudgetManager />} />
               <Route path="/scan" element={<ReceiptScanner />} />
+              <Route path="/net-worth" element={<NetWorth />} />
+              <Route path="/assets" element={<AssetsLiabilities />} />
               <Route path="/settings" element={<Settings />} />
             </>
           ) : (
