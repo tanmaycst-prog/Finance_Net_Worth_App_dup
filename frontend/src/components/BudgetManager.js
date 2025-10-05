@@ -41,6 +41,7 @@ const BudgetManager = () => {
     fetchBudgets();
     fetchDashboardData();
     fetchCategories();
+    fetchCurrencies();
   }, []);
 
   const fetchBudgets = async () => {
