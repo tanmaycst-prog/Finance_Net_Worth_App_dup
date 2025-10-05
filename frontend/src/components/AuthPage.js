@@ -21,11 +21,17 @@ const AuthPage = ({ onLogin }) => {
     e.preventDefault();
     setIsLoading(true);
     
+    console.log('🔄 AuthPage handleLogin - Starting login with:', loginData);
+    
     try {
+      console.log('🔄 AuthPage handleLogin - Making API call to /auth/login');
       const response = await axios.post('/auth/login', loginData);
+      console.log('✅ AuthPage handleLogin - Login successful:', response.data);
       toast.success('Welcome back!');
+      console.log('🔄 AuthPage handleLogin - Calling onLogin callback');
       onLogin(response.data.user, response.data.access_token);
     } catch (error) {
+      console.error('❌ AuthPage handleLogin - Login failed:', error.response?.data || error.message);
       toast.error(error.response?.data?.detail || 'Login failed');
     } finally {
       setIsLoading(false);
