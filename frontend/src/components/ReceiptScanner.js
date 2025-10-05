@@ -30,6 +30,7 @@ const ReceiptScanner = () => {
   const [showCamera, setShowCamera] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [categories, setCategories] = useState({ expense: [] });
+  const [currencies, setCurrencies] = useState({});
   const [processingTransaction, setProcessingTransaction] = useState(false);
   
   const webcamRef = useRef(null);
