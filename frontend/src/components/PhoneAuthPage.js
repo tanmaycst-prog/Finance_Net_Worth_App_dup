@@ -304,11 +304,18 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
                       <SelectValue placeholder="Select country" />
                     </SelectTrigger>
                     <SelectContent>
-                      {countries.map((country) => (
-                        <SelectItem key={country.code} value={country.code}>
-                          {country.code} - {country.name}
-                        </SelectItem>
-                      ))}
+                      {Array.isArray(countries) && countries.length > 0 ? 
+                        countries.map((country) => {
+                          if (!country?.code || !country?.name) return null;
+                          return (
+                            <SelectItem key={country.code} value={country.code}>
+                              {country.code} - {country.name}
+                            </SelectItem>
+                          );
+                        }).filter(Boolean)
+                        : 
+                        <SelectItem value="+1">+1 - United States/Canada</SelectItem>
+                      }
                     </SelectContent>
                   </Select>
                 </div>
