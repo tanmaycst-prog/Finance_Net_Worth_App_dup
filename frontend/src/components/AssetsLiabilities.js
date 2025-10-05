@@ -42,7 +42,7 @@ const AssetsLiabilities = () => {
     name: '',
     category: '',
     value: '',
-    currency: 'USD',
+    currency: 'USD', // Will be updated to user's base currency
     description: '',
     acquisition_date: '',
     due_date: '',
