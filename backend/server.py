@@ -784,47 +784,80 @@ async def update_user_preferences(preferences: UserPreferencesUpdate, current_us
     if preferences.base_currency not in SUPPORTED_CURRENCIES:
         raise HTTPException(status_code=400, detail="Unsupported currency")
     
-    # Update user's base currency
-    await db.users.update_one(
-        {"id": current_user.id},
-        {"$set": {"base_currency": preferences.base_currency}}
-    )
-    
-    # Recalculate all transaction amounts in new base currency
-    transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
-    for transaction in transactions:
-        new_amount_base, new_rate = await convert_currency(
-            transaction["amount"],
-            transaction["currency"],
-            preferences.base_currency
+    try:
+        # Update user's base currency
+        await db.users.update_one(
+            {"id": current_user.id},
+            {"$set": {"base_currency": preferences.base_currency}}
         )
         
-        await db.transactions.update_one(
-            {"id": transaction["id"]},
-            {"$set": {
-                "amount_base": new_amount_base,
-                "exchange_rate": new_rate
-            }}
-        )
-    
-    # Recalculate all budget limits in new base currency
-    budgets = await db.budgets.find({"user_id": current_user.id}).to_list(1000)
-    for budget in budgets:
-        new_limit_base, new_rate = await convert_currency(
-            budget["limit"],
-            budget["currency"],
-            preferences.base_currency
-        )
+        # Recalculate all transaction amounts in new base currency
+        transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
+        transactions_updated = 0
         
-        await db.budgets.update_one(
-            {"id": budget["id"]},
-            {"$set": {
-                "limit_base": new_limit_base,
-                "exchange_rate": new_rate
-            }}
+        for transaction in transactions:
+            try:
+                new_amount_base, new_rate = await convert_currency(
+                    transaction.get("amount", 0),
+                    transaction.get("currency", "USD"),
+                    preferences.base_currency
+                )
+                
+                await db.transactions.update_one(
+                    {"id": transaction["id"]},
+                    {"$set": {
+                        "amount_base": new_amount_base,
+                        "exchange_rate": new_rate
+                    }}
+                )
+                transactions_updated += 1
+                
+            except Exception as e:
+                logging.warning(f"Failed to update transaction {transaction.get('id')}: {str(e)}")
+                # Continue with other transactions even if one fails
+                continue
+        
+        # Recalculate all budget limits in new base currency
+        budgets = await db.budgets.find({"user_id": current_user.id}).to_list(1000)
+        budgets_updated = 0
+        
+        for budget in budgets:
+            try:
+                new_limit_base, new_rate = await convert_currency(
+                    budget.get("limit", 0),
+                    budget.get("currency", "USD"),
+                    preferences.base_currency
+                )
+                
+                await db.budgets.update_one(
+                    {"id": budget["id"]},
+                    {"$set": {
+                        "limit_base": new_limit_base,
+                        "exchange_rate": new_rate
+                    }}
+                )
+                budgets_updated += 1
+                
+            except Exception as e:
+                logging.warning(f"Failed to update budget {budget.get('id')}: {str(e)}")
+                # Continue with other budgets even if one fails
+                continue
+        
+        return {
+            "message": "Base currency updated successfully", 
+            "base_currency": preferences.base_currency,
+            "transactions_updated": transactions_updated,
+            "budgets_updated": budgets_updated
+        }
+        
+    except Exception as e:
+        logging.error(f"Failed to update user preferences: {str(e)}")
+        # Rollback user currency change if updates failed
+        await db.users.update_one(
+            {"id": current_user.id},
+            {"$set": {"base_currency": current_user.base_currency}}
         )
-    
-    return {"message": "Base currency updated successfully", "base_currency": preferences.base_currency}
+        raise HTTPException(status_code=500, detail="Failed to update currency preferences")
 
 @api_router.get("/auth/methods")
 async def get_auth_methods():
