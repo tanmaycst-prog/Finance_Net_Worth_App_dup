@@ -20,6 +20,7 @@ const Navbar = ({ user, onLogout }) => {
     { path: '/transactions', label: 'Transactions', icon: CreditCard },
     { path: '/budgets', label: 'Budgets', icon: Target },
     { path: '/scan', label: 'Scan Receipt', icon: Scan },
+    { path: '/settings', label: 'Settings', icon: Settings },
   ];
 
   return (
