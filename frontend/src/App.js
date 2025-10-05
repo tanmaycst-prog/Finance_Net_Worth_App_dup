@@ -31,24 +31,15 @@ function App() {
 
   const checkAuth = async () => {
     const token = localStorage.getItem('token');
-    console.log('🔍 checkAuth - Token found:', !!token);
     if (token) {
-      console.log('🔍 checkAuth - Token:', token.substring(0, 20) + '...');
       try {
         axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        console.log('🔍 checkAuth - Making request to:', `${API}/auth/me`);
         const response = await axios.get('/auth/me');
-        console.log('🔍 checkAuth - Response received:', response.data);
         setUser(response.data);
-        console.log('✅ checkAuth - User set successfully');
       } catch (error) {
-        console.error('❌ checkAuth - Error:', error.response?.data || error.message);
         localStorage.removeItem('token');
         delete axios.defaults.headers.common['Authorization'];
-        console.log('🔍 checkAuth - Token removed due to error');
       }
-    } else {
-      console.log('🔍 checkAuth - No token found');
     }
     setLoading(false);
   };
