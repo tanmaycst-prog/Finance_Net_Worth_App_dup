@@ -416,7 +416,7 @@ ald-100 rounded-full flex items-center justify-center">
                           <p className="text-lg font-bold text-emerald-600">
                             {formatCurrency(asset.value_base || asset.value)}
                           </p>
-                          {asset.currency !== 'USD' && (
+                          {asset.currency !== (currentUser?.base_currency || 'USD') && (
                             <p className="text-sm text-gray-500">
                               {formatCurrency(asset.value, asset.currency)}
                             </p>
