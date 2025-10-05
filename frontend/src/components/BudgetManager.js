@@ -73,6 +73,15 @@ const BudgetManager = () => {
     }
   };
 
+  const fetchCurrencies = async () => {
+    try {
+      const response = await axios.get('/currencies');
+      setCurrencies(response.data);
+    } catch (error) {
+      console.error('Failed to load currencies');
+    }
+  };
+
   const handleAddBudget = async (e) => {
     e.preventDefault();
     
