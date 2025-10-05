@@ -40,6 +40,7 @@ const TransactionManager = () => {
   useEffect(() => {
     fetchTransactions();
     fetchCategories();
+    fetchCurrencies();
   }, []);
 
   const fetchTransactions = async () => {
