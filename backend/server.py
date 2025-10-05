@@ -382,6 +382,28 @@ async def send_sms(phone_number: str, message: str) -> bool:
         logging.error(f"Failed to send SMS: {str(e)}")
         return False
 
+async def send_email(to_email: str, subject: str, message: str) -> bool:
+    """Send email using external email service"""
+    try:
+        # For demo purposes, we'll log the email instead of sending real email
+        # In production, integrate with SendGrid, AWS SES, or similar service
+        
+        logging.info(f"Email to {to_email}: {subject}")
+        
+        # Mock email sending - in production, replace with actual email service
+        print(f"📧 DEMO EMAIL - To: {to_email}")
+        print(f"    Subject: {subject}")
+        print(f"    Message: {message}")
+        return True
+        
+    except Exception as e:
+        logging.error(f"Failed to send email: {str(e)}")
+        return False
+
+def generate_reset_code() -> str:
+    """Generate a 6-digit reset code"""
+    return f"{random.randint(100000, 999999)}"
+
 async def cleanup_expired_otps():
     """Clean up expired OTP records"""
     try:
