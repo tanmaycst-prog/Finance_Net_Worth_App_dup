@@ -301,28 +301,40 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
               <form onSubmit={handlePhoneSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="country-code">Country</Label>
-                  <Select 
-                    value={phoneData.country_code}
-                    onValueChange={(value) => setPhoneData({...phoneData, country_code: value})}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.isArray(countries) && countries.length > 0 ? 
-                        countries.map((country) => {
-                          if (!country?.code || !country?.name) return null;
-                          return (
-                            <SelectItem key={country.code} value={country.code}>
-                              {country.code} - {country.name}
-                            </SelectItem>
-                          );
-                        }).filter(Boolean)
-                        : 
-                        <SelectItem value="+1">+1 - United States/Canada</SelectItem>
+                  <select
+                    id="country-code"
+                    value={phoneData.country_code || '+1'}
+                    onChange={(e) => {
+                      try {
+                        const newCountryCode = e.target.value;
+                        console.log('Country changed to:', newCountryCode);
+                        setPhoneData(prevData => ({
+                          ...prevData,
+                          country_code: newCountryCode
+                        }));
+                      } catch (error) {
+                        console.error('Country selection error:', error);
                       }
-                    </SelectContent>
-                  </Select>
+                    }}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white"
+                  >
+                    {Array.isArray(countries) && countries.length > 0 ? 
+                      countries.map((country) => {
+                        if (!country?.code || !country?.name) return null;
+                        return (
+                          <option key={country.code} value={country.code}>
+                            {country.code} - {country.name}
+                          </option>
+                        );
+                      }).filter(Boolean)
+                      : 
+                      <>
+                        <option value="+1">+1 - United States/Canada</option>
+                        <option value="+44">+44 - United Kingdom</option>
+                        <option value="+91">+91 - India</option>
+                      </>
+                    }
+                  </select>
                 </div>
 
                 <div className="space-y-2">
