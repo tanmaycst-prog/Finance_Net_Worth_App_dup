@@ -70,7 +70,11 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
   });
   const [otpExpiry, setOtpExpiry] = useState(null);
   const [canResend, setCanResend] = useState(false);
-  const [countries, setCountries] = useState([]);
+  const [countries, setCountries] = useState([
+    {"code": "+1", "name": "United States/Canada"},
+    {"code": "+44", "name": "United Kingdom"},
+    {"code": "+91", "name": "India"}
+  ]);
   const [demoOtp, setDemoOtp] = useState(null);
 
   useEffect(() => {
