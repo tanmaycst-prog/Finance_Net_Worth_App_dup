@@ -594,6 +594,109 @@ async def resend_otp(phone_request: PhoneAuthRequest):
     # Reuse the send-otp logic
     return await send_otp_to_phone(phone_request)
 
+@api_router.post("/auth/forgot-password")
+async def forgot_password(reset_request: PasswordResetRequest):
+    # Check if user exists
+    user = await db.users.find_one({"email": reset_request.email})
+    if not user:
+        # Don't reveal if email exists or not for security
+        return {"message": "If your email is registered, you will receive a password reset code"}
+    
+    # Clean up any existing reset codes for this email
+    await db.password_resets.delete_many({"email": reset_request.email})
+    
+    # Generate new reset code
+    reset_code = generate_reset_code()
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=15)  # 15 minute expiry
+    
+    # Save reset record
+    reset_record = PasswordResetRecord(
+        email=reset_request.email,
+        reset_code=reset_code,
+        expires_at=expires_at
+    )
+    
+    await db.password_resets.insert_one(prepare_for_mongo(reset_record.dict()))
+    
+    # Send email with reset code
+    subject = "FinanceAI - Password Reset Code"
+    message = f"""
+    Your password reset code is: {reset_code}
+    
+    This code will expire in 15 minutes.
+    
+    If you didn't request this reset, please ignore this email.
+    
+    Best regards,
+    FinanceAI Team
+    """
+    
+    email_sent = await send_email(reset_request.email, subject, message)
+    
+    if not email_sent:
+        raise HTTPException(status_code=500, detail="Failed to send reset email. Please try again.")
+    
+    return {
+        "message": "If your email is registered, you will receive a password reset code",
+        "expires_in": 900  # 15 minutes in seconds
+    }
+
+@api_router.post("/auth/reset-password")
+async def reset_password(reset_confirm: PasswordResetConfirm):
+    # Find reset record
+    reset_record = await db.password_resets.find_one({
+        "email": reset_confirm.email,
+        "is_used": False
+    })
+    
+    if not reset_record:
+        raise HTTPException(status_code=404, detail="Invalid or expired reset code")
+    
+    # Check if reset code has expired
+    expires_at = reset_record["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+    
+    if datetime.now(timezone.utc) > expires_at:
+        await db.password_resets.delete_one({"id": reset_record["id"]})
+        raise HTTPException(status_code=400, detail="Reset code has expired")
+    
+    # Check attempt limit
+    if reset_record["attempts"] >= 3:
+        await db.password_resets.delete_one({"id": reset_record["id"]})
+        raise HTTPException(status_code=400, detail="Too many failed attempts")
+    
+    # Verify reset code
+    if reset_record["reset_code"] != reset_confirm.reset_code:
+        # Increment attempts
+        await db.password_resets.update_one(
+            {"id": reset_record["id"]},
+            {"$inc": {"attempts": 1}}
+        )
+        raise HTTPException(status_code=400, detail="Invalid reset code")
+    
+    # Mark reset code as used
+    await db.password_resets.update_one(
+        {"id": reset_record["id"]},
+        {"$set": {"is_used": True}}
+    )
+    
+    # Update user password
+    user = await db.users.find_one({"email": reset_confirm.email})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    hashed_password = pwd_context.hash(reset_confirm.new_password)
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"hashed_password": hashed_password}}
+    )
+    
+    # Clean up used reset code
+    await db.password_resets.delete_one({"id": reset_record["id"]})
+    
+    return {"message": "Password reset successful"}
+
 @api_router.get("/auth/me", response_model=User)
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
     return current_user
