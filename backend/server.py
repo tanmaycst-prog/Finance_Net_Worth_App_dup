@@ -102,7 +102,18 @@ class ReceiptScanResult(BaseModel):
     merchant: Optional[str]
     date: Optional[str]
     category: Optional[str]
+    currency: Optional[str]
     raw_text: str
+
+class CurrencyRate(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    base_currency: str
+    target_currency: str
+    rate: float
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserPreferencesUpdate(BaseModel):
+    base_currency: str
 
 # Helper functions
 def create_access_token(user_id: str) -> str:
