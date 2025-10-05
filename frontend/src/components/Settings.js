@@ -40,7 +40,7 @@ const Settings = () => {
     try {
       const response = await axios.get('/auth/me');
       setCurrentUser(response.data);
-      setSelectedCurrency(response.data.base_currency || 'USD');
+      updateSelectedCurrency(response.data.base_currency || 'USD');
     } catch (error) {
       toast.error('Failed to load user data');
     } finally {
