@@ -298,6 +298,181 @@ class PersonalFinanceAPITester:
             self.log_test("Receipt Scanning", False, f"Exception: {str(e)}")
             return False
 
+    def test_existing_user_login(self):
+        """Test login with existing user debug@example.com"""
+        login_data = {
+            "email": "debug@example.com",
+            "password": "debugpass123"
+        }
+        
+        success, response = self.run_test(
+            "Existing User Login (debug@example.com)",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if success and 'access_token' in response:
+            self.debug_token = response['access_token']
+            return True
+        return False
+
+    def test_invalid_login(self):
+        """Test login with invalid credentials"""
+        login_data = {
+            "email": "nonexistent@example.com",
+            "password": "wrongpassword"
+        }
+        
+        success, response = self.run_test(
+            "Invalid Login Credentials",
+            "POST",
+            "auth/login",
+            401,
+            data=login_data
+        )
+        return success
+
+    def test_jwt_token_validation(self):
+        """Test JWT token validation with /auth/me endpoint"""
+        if not hasattr(self, 'token') or not self.token:
+            self.log_test("JWT Token Validation", False, "No valid token available")
+            return False
+            
+        # Test with valid token
+        success, response = self.run_test(
+            "JWT Token Validation (Valid Token)",
+            "GET",
+            "auth/me",
+            200
+        )
+        
+        if not success:
+            return False
+            
+        # Test with invalid token
+        old_token = self.token
+        self.token = "invalid_token_12345"
+        
+        success, response = self.run_test(
+            "JWT Token Validation (Invalid Token)",
+            "GET",
+            "auth/me",
+            401
+        )
+        
+        # Restore valid token
+        self.token = old_token
+        return success
+
+    def test_phone_auth_send_otp(self):
+        """Test phone authentication - send OTP"""
+        phone_data = {
+            "phone_number": "1234567890",
+            "country_code": "+1"
+        }
+        
+        success, response = self.run_test(
+            "Phone Auth - Send OTP",
+            "POST",
+            "auth/send-otp",
+            200,
+            data=phone_data
+        )
+        
+        if success and 'demo_otp' in response:
+            self.demo_otp = response['demo_otp']
+            self.test_phone = response['phone_number']
+            return True
+        return success
+
+    def test_phone_auth_verify_otp(self):
+        """Test phone authentication - verify OTP"""
+        if not hasattr(self, 'demo_otp') or not hasattr(self, 'test_phone'):
+            self.log_test("Phone Auth - Verify OTP", False, "No OTP or phone number available")
+            return False
+            
+        verification_data = {
+            "phone_number": self.test_phone,
+            "otp_code": self.demo_otp,
+            "country_code": "+1"
+        }
+        
+        success, response = self.run_test(
+            "Phone Auth - Verify OTP",
+            "POST",
+            "auth/verify-otp",
+            200,
+            data=verification_data
+        )
+        
+        if success and 'access_token' in response:
+            self.phone_token = response['access_token']
+            return True
+        return success
+
+    def test_phone_auth_invalid_otp(self):
+        """Test phone authentication with invalid OTP"""
+        if not hasattr(self, 'test_phone'):
+            self.log_test("Phone Auth - Invalid OTP", False, "No phone number available")
+            return False
+            
+        verification_data = {
+            "phone_number": self.test_phone,
+            "otp_code": "000000",  # Invalid OTP
+            "country_code": "+1"
+        }
+        
+        success, response = self.run_test(
+            "Phone Auth - Invalid OTP",
+            "POST",
+            "auth/verify-otp",
+            400,
+            data=verification_data
+        )
+        return success
+
+    def test_auth_methods_endpoint(self):
+        """Test auth methods endpoint"""
+        success, response = self.run_test(
+            "Get Auth Methods",
+            "GET",
+            "auth/methods",
+            200
+        )
+        
+        if success:
+            required_fields = ['supported_methods', 'phone_auth']
+            missing_fields = [field for field in required_fields if field not in response]
+            
+            if missing_fields:
+                self.log_test("Auth Methods Structure", False, f"Missing fields: {missing_fields}")
+                return False
+            return True
+        return False
+
+    def test_registration_duplicate_email(self):
+        """Test registration with duplicate email"""
+        if not hasattr(self, 'test_email'):
+            self.log_test("Duplicate Email Registration", False, "No test email available")
+            return False
+            
+        duplicate_user_data = {
+            "email": self.test_email,
+            "password": "AnotherPass123!",
+            "name": "Another User"
+        }
+        
+        success, response = self.run_test(
+            "Registration with Duplicate Email",
+            "POST",
+            "auth/register",
+            400,
+            data=duplicate_user_data
+        )
+        return success
+
     def test_authentication_flow(self):
         """Test complete authentication flow"""
         print("\n🔐 Testing Authentication Flow...")
@@ -305,6 +480,9 @@ class PersonalFinanceAPITester:
         # Test registration
         if not self.test_user_registration():
             return False
+            
+        # Test duplicate registration
+        self.test_registration_duplicate_email()
             
         # Clear token to test login
         old_token = self.token
@@ -314,9 +492,54 @@ class PersonalFinanceAPITester:
         if not self.test_user_login():
             return False
             
+        # Test invalid login
+        self.test_invalid_login()
+            
         # Test protected endpoint
         if not self.test_get_current_user():
             return False
+            
+        # Test JWT token validation
+        if not self.test_jwt_token_validation():
+            return False
+            
+        # Test existing user login
+        self.test_existing_user_login()
+        
+        # Test auth methods endpoint
+        self.test_auth_methods_endpoint()
+        
+        return True
+
+    def test_phone_authentication_flow(self):
+        """Test complete phone authentication flow"""
+        print("\n📱 Testing Phone Authentication Flow...")
+        
+        # Test send OTP
+        if not self.test_phone_auth_send_otp():
+            return False
+            
+        # Test invalid OTP
+        self.test_phone_auth_invalid_otp()
+            
+        # Test valid OTP verification
+        if not self.test_phone_auth_verify_otp():
+            return False
+            
+        # Test protected endpoint with phone token
+        if hasattr(self, 'phone_token'):
+            old_token = self.token
+            self.token = self.phone_token
+            
+            success, response = self.run_test(
+                "Protected Endpoint with Phone Token",
+                "GET",
+                "auth/me",
+                200
+            )
+            
+            self.token = old_token
+            return success
             
         return True
 
