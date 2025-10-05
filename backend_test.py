@@ -550,6 +550,12 @@ class PersonalFinanceAPITester:
         # Test auth methods endpoint
         self.test_auth_methods_endpoint()
         
+        # Test token structure
+        self.test_token_expiry_structure()
+        
+        # Test endpoints without token
+        self.test_auth_endpoints_without_token()
+        
         return True
 
     def test_phone_authentication_flow(self):
