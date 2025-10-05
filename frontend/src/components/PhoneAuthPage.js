@@ -101,6 +101,12 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
       setOtpExpiry(expiryTime);
       setCanResend(false);
       
+      // Store demo OTP if available
+      if (response.data.demo_otp) {
+        setDemoOtp(response.data.demo_otp);
+        console.log('🔐 DEMO OTP:', response.data.demo_otp);
+      }
+      
       setStep('otp');
       toast.success('Verification code sent to your phone!');
     } catch (error) {
