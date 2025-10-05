@@ -348,6 +348,16 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
                   </p>
                 </div>
 
+                {/* Demo Help */}
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="text-sm text-blue-700">
+                    <p className="font-medium">Demo Mode: Finding Your Code</p>
+                    <p className="mt-1">
+                      Open browser developer tools → Console tab → Look for "🔐 DEMO SMS" message with your 6-digit code
+                    </p>
+                  </div>
+                </div>
+
                 {/* Change Phone Number */}
                 <div className="text-center pt-4 border-t">
                   <button
