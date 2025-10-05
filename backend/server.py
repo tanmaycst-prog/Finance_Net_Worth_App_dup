@@ -381,17 +381,18 @@ async def get_dashboard_data(current_user: User = Depends(get_current_user)):
     transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
     budgets = await db.budgets.find({"user_id": current_user.id}).to_list(1000)
     
-    # Calculate totals
-    total_income = sum(t["amount"] for t in transactions if t["type"] == "income")
-    total_expenses = sum(t["amount"] for t in transactions if t["type"] == "expense")
+    # Calculate totals using base currency amounts
+    total_income = sum(t.get("amount_base", t.get("amount", 0)) for t in transactions if t["type"] == "income")
+    total_expenses = sum(t.get("amount_base", t.get("amount", 0)) for t in transactions if t["type"] == "expense")
     balance = total_income - total_expenses
     
-    # Category spending
+    # Category spending in base currency
     category_spending = {}
     for t in transactions:
         if t["type"] == "expense":
             category = t["category"]
-            category_spending[category] = category_spending.get(category, 0) + t["amount"]
+            amount = t.get("amount_base", t.get("amount", 0))
+            category_spending[category] = category_spending.get(category, 0) + amount
     
     # Current month (YYYY-MM)
     current_month = datetime.now(timezone.utc).strftime("%Y-%m")
@@ -401,12 +402,15 @@ async def get_dashboard_data(current_user: User = Depends(get_current_user)):
     for budget in budgets:
         if budget["month"] == current_month:
             spent = category_spending.get(budget["category"], 0)
-            remaining = budget["limit"] - spent
-            percentage = (spent / budget["limit"]) * 100 if budget["limit"] > 0 else 0
+            limit_base = budget.get("limit_base", budget.get("limit", 0))
+            remaining = limit_base - spent
+            percentage = (spent / limit_base) * 100 if limit_base > 0 else 0
             
             budget_analysis.append({
                 "category": budget["category"],
-                "limit": budget["limit"],
+                "limit": limit_base,
+                "limit_original": budget.get("limit", 0),
+                "currency": budget.get("currency", current_user.base_currency),
                 "spent": spent,
                 "remaining": remaining,
                 "percentage": percentage
@@ -417,7 +421,9 @@ async def get_dashboard_data(current_user: User = Depends(get_current_user)):
         "total_income": total_income,
         "total_expenses": total_expenses,
         "category_spending": category_spending,
-        "budget_analysis": budget_analysis
+        "budget_analysis": budget_analysis,
+        "base_currency": current_user.base_currency,
+        "currency_symbol": SUPPORTED_CURRENCIES.get(current_user.base_currency, {}).get("symbol", "$")
     }
 
 @api_router.post("/receipts/scan", response_model=ReceiptScanResult)
