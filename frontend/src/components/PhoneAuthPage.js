@@ -79,19 +79,35 @@ const PhoneAuthPage = ({ onLogin, onBack }) => {
 
   useEffect(() => {
     let timer;
-    if (otpExpiry) {
-      timer = setInterval(() => {
-        const now = new Date().getTime();
-        const timeLeft = otpExpiry - now;
-        
-        if (timeLeft <= 0) {
-          setCanResend(true);
-          setOtpExpiry(null);
-        }
-      }, 1000);
+    try {
+      if (otpExpiry && typeof otpExpiry === 'number') {
+        timer = setInterval(() => {
+          try {
+            const now = new Date().getTime();
+            const timeLeft = otpExpiry - now;
+            
+            if (timeLeft <= 0) {
+              setCanResend(true);
+              setOtpExpiry(null);
+            }
+          } catch (error) {
+            console.error('Timer error:', error);
+            setCanResend(true);
+            setOtpExpiry(null);
+          }
+        }, 1000);
+      }
+    } catch (error) {
+      console.error('useEffect timer setup error:', error);
     }
     
-    return () => clearInterval(timer);
+    return () => {
+      try {
+        if (timer) clearInterval(timer);
+      } catch (error) {
+        console.error('Timer cleanup error:', error);
+      }
+    };
   }, [otpExpiry]);
 
   const fetchAuthMethods = async () => {
