@@ -380,7 +380,9 @@ async def register(user_data: UserCreate):
     # Create user
     user = User(
         email=user_data.email,
-        name=user_data.name
+        name=user_data.name,
+        is_email_verified=False,
+        auth_method="email"
     )
     
     user_dict = user.dict()
