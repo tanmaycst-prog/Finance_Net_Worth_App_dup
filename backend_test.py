@@ -585,6 +585,20 @@ class PersonalFinanceAPITester:
         
         return self.test_receipt_scanning()
 
+    def run_authentication_tests_only(self):
+        """Run only authentication tests as requested"""
+        print("🚀 Starting Personal Finance API Authentication Tests...")
+        print(f"   Base URL: {self.base_url}")
+        print("=" * 60)
+        
+        # Test email/password authentication flow
+        auth_success = self.test_authentication_flow()
+        
+        # Test phone authentication flow
+        phone_auth_success = self.test_phone_authentication_flow()
+        
+        return self.generate_report()
+
     def run_all_tests(self):
         """Run all API tests"""
         print("🚀 Starting Personal Finance API Tests...")
@@ -597,6 +611,9 @@ class PersonalFinanceAPITester:
         if not auth_success:
             print("\n❌ Authentication failed - stopping tests")
             return self.generate_report()
+        
+        # Test phone authentication flow
+        self.test_phone_authentication_flow()
         
         # Test other flows
         self.test_transaction_flow()
