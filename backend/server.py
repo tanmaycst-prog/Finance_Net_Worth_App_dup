@@ -518,6 +518,69 @@ async def get_categories():
         "expense": ["groceries", "dining", "shopping", "transportation", "utilities", "healthcare", "entertainment", "other"]
     }
 
+@api_router.get("/currencies")
+async def get_currencies():
+    return SUPPORTED_CURRENCIES
+
+@api_router.get("/exchange-rates/{base_currency}")
+async def get_exchange_rates(base_currency: str):
+    if base_currency not in SUPPORTED_CURRENCIES:
+        raise HTTPException(status_code=400, detail="Unsupported currency")
+    
+    rates = await fetch_exchange_rates(base_currency)
+    return {
+        "base_currency": base_currency,
+        "rates": rates,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
+@api_router.put("/user/preferences")
+async def update_user_preferences(preferences: UserPreferencesUpdate, current_user: User = Depends(get_current_user)):
+    if preferences.base_currency not in SUPPORTED_CURRENCIES:
+        raise HTTPException(status_code=400, detail="Unsupported currency")
+    
+    # Update user's base currency
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": {"base_currency": preferences.base_currency}}
+    )
+    
+    # Recalculate all transaction amounts in new base currency
+    transactions = await db.transactions.find({"user_id": current_user.id}).to_list(1000)
+    for transaction in transactions:
+        new_amount_base, new_rate = await convert_currency(
+            transaction["amount"],
+            transaction["currency"],
+            preferences.base_currency
+        )
+        
+        await db.transactions.update_one(
+            {"id": transaction["id"]},
+            {"$set": {
+                "amount_base": new_amount_base,
+                "exchange_rate": new_rate
+            }}
+        )
+    
+    # Recalculate all budget limits in new base currency
+    budgets = await db.budgets.find({"user_id": current_user.id}).to_list(1000)
+    for budget in budgets:
+        new_limit_base, new_rate = await convert_currency(
+            budget["limit"],
+            budget["currency"],
+            preferences.base_currency
+        )
+        
+        await db.budgets.update_one(
+            {"id": budget["id"]},
+            {"$set": {
+                "limit_base": new_limit_base,
+                "exchange_rate": new_rate
+            }}
+        )
+    
+    return {"message": "Base currency updated successfully", "base_currency": preferences.base_currency}
+
 # Include the router
 app.include_router(api_router)
 
