@@ -81,9 +81,13 @@ class UserLogin(BaseModel):
 
 class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    email: str
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
     name: str
     base_currency: str = "USD"
+    is_phone_verified: bool = False
+    is_email_verified: bool = False
+    auth_method: str = "email"  # "email" or "phone"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class TransactionCreate(BaseModel):
