@@ -652,7 +652,12 @@ class PersonalFinanceAPITester:
 def main():
     """Main test execution"""
     tester = PersonalFinanceAPITester()
-    report = tester.run_all_tests()
+    
+    # Check if we should run only authentication tests
+    if len(sys.argv) > 1 and sys.argv[1] == "--auth-only":
+        report = tester.run_authentication_tests_only()
+    else:
+        report = tester.run_all_tests()
     
     # Return appropriate exit code
     return 0 if report['failed_tests'] == 0 else 1
