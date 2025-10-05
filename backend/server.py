@@ -1127,6 +1127,237 @@ async def get_auth_methods():
         }
     }
 
+# Assets Management
+@api_router.post("/assets", response_model=Asset)
+async def create_asset(asset_data: AssetCreate, current_user: User = Depends(get_current_user)):
+    # Convert value to user's base currency
+    value_base, exchange_rate = await convert_currency(
+        asset_data.value,
+        asset_data.currency,
+        current_user.base_currency
+    )
+    
+    asset = Asset(
+        user_id=current_user.id,
+        name=asset_data.name,
+        category=asset_data.category,
+        value=asset_data.value,
+        currency=asset_data.currency,
+        value_base=value_base,
+        description=asset_data.description,
+        acquisition_date=asset_data.acquisition_date,
+        financial_year=asset_data.financial_year,
+        exchange_rate=exchange_rate
+    )
+    
+    asset_dict = prepare_for_mongo(asset.dict())
+    await db.assets.insert_one(asset_dict)
+    return asset
+
+@api_router.get("/assets", response_model=List[Asset])
+async def get_assets(current_user: User = Depends(get_current_user), year: Optional[int] = None):
+    query = {"user_id": current_user.id}
+    if year:
+        query["financial_year"] = year
+    
+    assets = await db.assets.find(query).to_list(1000)
+    return [Asset(**a) for a in assets]
+
+@api_router.put("/assets/{asset_id}", response_model=Asset)
+async def update_asset(asset_id: str, asset_data: AssetCreate, current_user: User = Depends(get_current_user)):
+    # Check if asset exists and belongs to user
+    existing_asset = await db.assets.find_one({"id": asset_id, "user_id": current_user.id})
+    if not existing_asset:
+        raise HTTPException(status_code=404, detail="Asset not found")
+    
+    # Convert value to user's base currency
+    value_base, exchange_rate = await convert_currency(
+        asset_data.value,
+        asset_data.currency,
+        current_user.base_currency
+    )
+    
+    # Update asset
+    update_data = {
+        "name": asset_data.name,
+        "category": asset_data.category,
+        "value": asset_data.value,
+        "currency": asset_data.currency,
+        "value_base": value_base,
+        "description": asset_data.description,
+        "acquisition_date": asset_data.acquisition_date,
+        "financial_year": asset_data.financial_year,
+        "exchange_rate": exchange_rate,
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.assets.update_one(
+        {"id": asset_id},
+        {"$set": prepare_for_mongo(update_data)}
+    )
+    
+    updated_asset = await db.assets.find_one({"id": asset_id})
+    return Asset(**updated_asset)
+
+@api_router.delete("/assets/{asset_id}")
+async def delete_asset(asset_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.assets.delete_one({"id": asset_id, "user_id": current_user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Asset not found")
+    return {"message": "Asset deleted successfully"}
+
+# Liabilities Management
+@api_router.post("/liabilities", response_model=Liability)
+async def create_liability(liability_data: LiabilityCreate, current_user: User = Depends(get_current_user)):
+    # Convert amount to user's base currency
+    amount_base, exchange_rate = await convert_currency(
+        liability_data.amount,
+        liability_data.currency,
+        current_user.base_currency
+    )
+    
+    liability = Liability(
+        user_id=current_user.id,
+        name=liability_data.name,
+        category=liability_data.category,
+        amount=liability_data.amount,
+        currency=liability_data.currency,
+        amount_base=amount_base,
+        description=liability_data.description,
+        due_date=liability_data.due_date,
+        interest_rate=liability_data.interest_rate,
+        financial_year=liability_data.financial_year,
+        exchange_rate=exchange_rate
+    )
+    
+    liability_dict = prepare_for_mongo(liability.dict())
+    await db.liabilities.insert_one(liability_dict)
+    return liability
+
+@api_router.get("/liabilities", response_model=List[Liability])
+async def get_liabilities(current_user: User = Depends(get_current_user), year: Optional[int] = None):
+    query = {"user_id": current_user.id}
+    if year:
+        query["financial_year"] = year
+    
+    liabilities = await db.liabilities.find(query).to_list(1000)
+    return [Liability(**l) for l in liabilities]
+
+@api_router.put("/liabilities/{liability_id}", response_model=Liability)
+async def update_liability(liability_id: str, liability_data: LiabilityCreate, current_user: User = Depends(get_current_user)):
+    # Check if liability exists and belongs to user
+    existing_liability = await db.liabilities.find_one({"id": liability_id, "user_id": current_user.id})
+    if not existing_liability:
+        raise HTTPException(status_code=404, detail="Liability not found")
+    
+    # Convert amount to user's base currency
+    amount_base, exchange_rate = await convert_currency(
+        liability_data.amount,
+        liability_data.currency,
+        current_user.base_currency
+    )
+    
+    # Update liability
+    update_data = {
+        "name": liability_data.name,
+        "category": liability_data.category,
+        "amount": liability_data.amount,
+        "currency": liability_data.currency,
+        "amount_base": amount_base,
+        "description": liability_data.description,
+        "due_date": liability_data.due_date,
+        "interest_rate": liability_data.interest_rate,
+        "financial_year": liability_data.financial_year,
+        "exchange_rate": exchange_rate,
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.liabilities.update_one(
+        {"id": liability_id},
+        {"$set": prepare_for_mongo(update_data)}
+    )
+    
+    updated_liability = await db.liabilities.find_one({"id": liability_id})
+    return Liability(**updated_liability)
+
+@api_router.delete("/liabilities/{liability_id}")
+async def delete_liability(liability_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.liabilities.delete_one({"id": liability_id, "user_id": current_user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Liability not found")
+    return {"message": "Liability deleted successfully"}
+
+# Net Worth Analytics
+@api_router.get("/net-worth")
+async def get_net_worth_data(current_user: User = Depends(get_current_user), year: Optional[int] = None):
+    # Get assets and liabilities
+    assets_query = {"user_id": current_user.id}
+    liabilities_query = {"user_id": current_user.id}
+    
+    if year:
+        assets_query["financial_year"] = year
+        liabilities_query["financial_year"] = year
+    
+    assets = await db.assets.find(assets_query).to_list(1000)
+    liabilities = await db.liabilities.find(liabilities_query).to_list(1000)
+    
+    # Calculate totals in base currency
+    total_assets = sum(asset.get("value_base", asset.get("value", 0)) for asset in assets)
+    total_liabilities = sum(liability.get("amount_base", liability.get("amount", 0)) for liability in liabilities)
+    net_worth = total_assets - total_liabilities
+    
+    # Calculate by category
+    assets_by_category = {}
+    for asset in assets:
+        category = asset["category"]
+        value = asset.get("value_base", asset.get("value", 0))
+        assets_by_category[category] = assets_by_category.get(category, 0) + value
+    
+    liabilities_by_category = {}
+    for liability in liabilities:
+        category = liability["category"]
+        amount = liability.get("amount_base", liability.get("amount", 0))
+        liabilities_by_category[category] = liabilities_by_category.get(category, 0) + amount
+    
+    # Get historical data for trends (last 5 years)
+    current_year = datetime.now().year
+    historical_data = []
+    
+    for y in range(current_year - 4, current_year + 1):
+        year_assets = await db.assets.find({"user_id": current_user.id, "financial_year": y}).to_list(1000)
+        year_liabilities = await db.liabilities.find({"user_id": current_user.id, "financial_year": y}).to_list(1000)
+        
+        year_total_assets = sum(asset.get("value_base", asset.get("value", 0)) for asset in year_assets)
+        year_total_liabilities = sum(liability.get("amount_base", liability.get("amount", 0)) for liability in year_liabilities)
+        year_net_worth = year_total_assets - year_total_liabilities
+        
+        historical_data.append({
+            "year": y,
+            "assets": year_total_assets,
+            "liabilities": year_total_liabilities,
+            "net_worth": year_net_worth
+        })
+    
+    return {
+        "total_assets": total_assets,
+        "total_liabilities": total_liabilities,
+        "net_worth": net_worth,
+        "assets_by_category": assets_by_category,
+        "liabilities_by_category": liabilities_by_category,
+        "historical_data": historical_data,
+        "base_currency": current_user.base_currency,
+        "currency_symbol": SUPPORTED_CURRENCIES.get(current_user.base_currency, {}).get("symbol", "$"),
+        "year": year or current_year
+    }
+
+@api_router.get("/asset-categories")
+async def get_asset_categories():
+    return ASSET_CATEGORIES
+
+@api_router.get("/liability-categories")
+async def get_liability_categories():
+    return LIABILITY_CATEGORIES
+
 # Include the router
 app.include_router(api_router)
 
