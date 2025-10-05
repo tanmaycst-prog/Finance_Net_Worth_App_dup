@@ -329,6 +329,13 @@ async def delete_transaction(transaction_id: str, current_user: User = Depends(g
 
 @api_router.post("/budgets", response_model=Budget)
 async def create_budget(budget_data: BudgetCreate, current_user: User = Depends(get_current_user)):
+    # Convert budget limit to user's base currency
+    limit_base, exchange_rate = await convert_currency(
+        budget_data.limit,
+        budget_data.currency,
+        current_user.base_currency
+    )
+    
     # Check if budget already exists for this category and month
     existing_budget = await db.budgets.find_one({
         "user_id": current_user.id,
@@ -340,14 +347,24 @@ async def create_budget(budget_data: BudgetCreate, current_user: User = Depends(
         # Update existing budget
         await db.budgets.update_one(
             {"id": existing_budget["id"]},
-            {"$set": {"limit": budget_data.limit}}
+            {"$set": {
+                "limit": budget_data.limit,
+                "currency": budget_data.currency,
+                "limit_base": limit_base,
+                "exchange_rate": exchange_rate
+            }}
         )
-        existing_budget["limit"] = budget_data.limit
-        return Budget(**existing_budget)
+        updated_budget = await db.budgets.find_one({"id": existing_budget["id"]})
+        return Budget(**updated_budget)
     
     budget = Budget(
         user_id=current_user.id,
-        **budget_data.dict()
+        category=budget_data.category,
+        limit=budget_data.limit,
+        currency=budget_data.currency,
+        limit_base=limit_base,
+        month=budget_data.month,
+        exchange_rate=exchange_rate
     )
     
     budget_dict = prepare_for_mongo(budget.dict())
