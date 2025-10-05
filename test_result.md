@@ -101,3 +101,49 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Personal Finance App with AI Receipt Scanning - Users are being repeatedly redirected to /auth page even after successful login, making the app unusable for navigation"
+
+backend:
+  - task: "User Authentication System"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Backend auth endpoints working correctly. Tested /auth/register, /auth/login, and /auth/me endpoints via curl - all functioning properly"
+
+frontend:
+  - task: "Frontend Authentication Flow"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/App.js"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Users stuck on auth page after successful login. checkAuth() function may have issues with token persistence or axios configuration"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Frontend Authentication Flow"
+  stuck_tasks:
+    - "Frontend Authentication Flow"
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Identified auth issue - backend working, frontend auth persistence failing. Adding debug logging to identify root cause."
