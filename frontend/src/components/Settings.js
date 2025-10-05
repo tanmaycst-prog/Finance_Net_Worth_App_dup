@@ -146,7 +146,8 @@ const Settings = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-8" data-testid="settings">
+    <SettingsErrorBoundary>
+      <div className="max-w-4xl mx-auto p-6 space-y-8" data-testid="settings">
       
       {/* Header */}
       <div className="space-y-2">
