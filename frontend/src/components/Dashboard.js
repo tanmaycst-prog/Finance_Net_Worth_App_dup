@@ -11,7 +11,8 @@ import {
   AlertTriangle,
   CheckCircle,
   CreditCard,
-  Target
+  Target,
+  Scan
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import { Link } from 'react-router-dom';
