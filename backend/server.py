@@ -463,7 +463,11 @@ async def verify_otp_and_authenticate(verification_request: OTPVerificationReque
         raise HTTPException(status_code=404, detail="No valid OTP found for this phone number")
     
     # Check if OTP has expired
-    if datetime.now(timezone.utc) > otp_record["expires_at"]:
+    expires_at = otp_record["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+    
+    if datetime.now(timezone.utc) > expires_at:
         await db.otp_records.delete_one({"id": otp_record["id"]})
         raise HTTPException(status_code=400, detail="OTP has expired")
     
