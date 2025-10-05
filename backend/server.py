@@ -65,6 +65,7 @@ class TransactionCreate(BaseModel):
     description: str
     type: str  # 'income' or 'expense'
     date: str  # ISO format date
+    currency: str = "USD"
 
 class Transaction(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
