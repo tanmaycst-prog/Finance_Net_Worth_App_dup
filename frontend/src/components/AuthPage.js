@@ -17,6 +17,11 @@ const AuthPage = ({ onLogin }) => {
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   const [registerData, setRegisterData] = useState({ email: '', password: '', name: '' });
 
+  // Debug: Track isLoading state changes
+  React.useEffect(() => {
+    console.log('📊 isLoading state changed to:', isLoading);
+  }, [isLoading]);
+
   const handleLogin = async (e) => {
     console.log('📝 Form onSubmit fired', e);
     console.log('📝 Current isLoading state:', isLoading);
