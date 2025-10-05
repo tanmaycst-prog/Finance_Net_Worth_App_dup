@@ -128,16 +128,27 @@ const TransactionManager = () => {
     }
   };
 
-  const formatCurrency = (amount, currency = 'USD') => {
+  const formatCurrency = (amount, currency = null) => {
     try {
+      // Convert to number if it's a string
+      const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+      
+      if (isNaN(numAmount)) {
+        return '$0.00';
+      }
+      
+      // Use user's base currency if no currency specified
+      const currencyToUse = currency || currentUser?.base_currency || 'USD';
+      
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: currency
-      }).format(amount);
+        currency: currencyToUse
+      }).format(numAmount);
     } catch (error) {
       // Fallback if currency is not supported
-      const symbol = currencies[currency]?.symbol || '$';
-      return `${symbol}${amount.toFixed(2)}`;
+      const currencyToUse = currency || currentUser?.base_currency || 'USD';
+      const symbol = currencies[currencyToUse]?.symbol || '$';
+      return `${symbol}${numAmount.toFixed(2)}`;
     }
   };
 
