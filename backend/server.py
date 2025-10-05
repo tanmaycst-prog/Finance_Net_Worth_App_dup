@@ -84,6 +84,7 @@ class BudgetCreate(BaseModel):
     category: str
     limit: float
     month: str  # YYYY-MM format
+    currency: str = "USD"
 
 class Budget(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
