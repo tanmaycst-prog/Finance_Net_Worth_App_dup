@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 const TransactionManager = () => {
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState({ income: [], expense: [] });
+  const [currencies, setCurrencies] = useState({});
   const [loading, setLoading] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [filter, setFilter] = useState('all');
