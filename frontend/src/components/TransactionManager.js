@@ -87,7 +87,8 @@ const TransactionManager = () => {
         category: '',
         description: '',
         type: 'expense',
-        date: new Date().toISOString().split('T')[0]
+        date: new Date().toISOString().split('T')[0],
+        currency: 'USD'
       });
       setShowAddDialog(false);
       toast.success('Transaction added successfully');
