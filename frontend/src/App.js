@@ -54,9 +54,12 @@ function App() {
   };
 
   const handleLogin = (userData, token) => {
+    console.log('🔑 handleLogin - Received userData:', userData);
+    console.log('🔑 handleLogin - Received token:', token.substring(0, 20) + '...');
     localStorage.setItem('token', token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     setUser(userData);
+    console.log('✅ handleLogin - User state set, should redirect to dashboard');
   };
 
   const handleLogout = () => {
